@@ -2,7 +2,8 @@ import { validateUpperBar } from "./upperBar.js";
 /**
  * @typedef {{kind:'preset',name:'cms'|'dxp'|'ai'}|{kind:'image',id:string}|null} NavigationIcon
  * @typedef {{mode:'automatic'|'selected'|'link'|'hidden',columnCount:number,columns:Record<string,number>,selected:string[],excluded:string[],direct:string[],labels:Record<string,Record<string,string>>,icons?:Record<string,NavigationIcon>,weights?:Record<string,"bold"|"normal">,order?:Record<string,string[]>,childOrder?:Record<string,string[]>,discover:{visible:boolean,labels:Record<string,string>,target?:string},feature?:{visible:boolean,eyebrow:Record<string,string>,heading:Record<string,string>,text:Record<string,string>,label:Record<string,string>,target?:string}}} SectionSettings
- * @typedef {{version:1,mode:'automatic'|'legacy',sections:Record<string,SectionSettings>,upperBar?:import('./upperBar.js').UpperBarSettings}} NavigationSettings
+ * @typedef {{image?:string,alt:Record<string,string>,label:Record<string,string>}} LogoSettings
+ * @typedef {{version:1,mode:'automatic'|'legacy',sections:Record<string,SectionSettings>,upperBar?:import('./upperBar.js').UpperBarSettings,logo?:LogoSettings}} NavigationSettings
  */
 
 /** @returns {SectionSettings} */
@@ -167,6 +168,18 @@ export function validateSettings(input) {
     }
   }
   if (value.upperBar !== undefined) validateUpperBar(value.upperBar);
+  if (value.logo !== undefined) {
+    // Optional site logo: an image reference, its text alternative and the link's accessible name.
+    if (
+      !value.logo ||
+      typeof value.logo !== "object" ||
+      Array.isArray(value.logo) ||
+      (value.logo.image !== undefined && !validId(value.logo.image))
+    )
+      throw Error("Invalid logo settings");
+    labels(value.logo.alt);
+    labels(value.logo.label);
+  }
   return value;
 }
 

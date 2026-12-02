@@ -69,6 +69,13 @@
   height: auto;
 }
 
+/* A site logo keeps its own ratio, at the height of the Jahia logo. */
+.logo img[data-custom-logo] {
+  width: auto;
+  max-width: min(16rem, 45vw);
+  height: 2rem;
+}
+
 .barLink,
 .utilityLink,
 .menuButton,
@@ -189,7 +196,8 @@ span.rssIcon {
   display: none;
 }
 
-.desktopContact {
+.desktopContact,
+.mainLanguages {
   display: none;
 }
 
@@ -539,8 +547,14 @@ span.rssIcon {
 }
 
 @container (width >= 75rem) {
-  .desktopContact {
+  .desktopContact,
+  .mainLanguages {
     display: block;
+  }
+
+  .mainLanguages .utilityLink {
+    min-height: 2.75rem;
+    color: var(--jahia-navy-blue);
   }
 
   .mobileSearch {

@@ -7,6 +7,19 @@ export type UtilityControls = {
   searchLabel: string;
   languagesVisible: boolean;
   languagesLabel: string;
+  /** Absent: the language control stays in the upper bar. */
+  languagesPlacement?: "main";
+};
+/** Optional keys are omitted, not undefined, when the site keeps the Jahia logo. */
+export type NavbarLogo = {
+  href: string;
+  src: string;
+  current: boolean;
+  alt?: string;
+  label?: string;
+  width?: string;
+  height?: string;
+  custom?: true;
 };
 
 export type NavigationItemFields = {

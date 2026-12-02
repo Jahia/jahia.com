@@ -1,4 +1,4 @@
-/** @typedef {{key:string,kind:'internal'|'external'|'rss'|'search'|'languages',visible:boolean,id?:string,url?:string,labels:Record<string,string>}} UpperItem */
+/** @typedef {{key:string,kind:'internal'|'external'|'rss'|'search'|'languages',visible:boolean,id?:string,url?:string,labels:Record<string,string>,placement?:'upper'|'main'}} UpperItem */
 /** @typedef {{key:'contact'|'demo',visible:boolean,target?:string,targets?:Record<string,string>,labels:Record<string,string>,style:'primary'|'secondary',placement:'main'|'upper'}} UpperButton */
 /** @typedef {{items:UpperItem[],buttons:UpperButton[],rss:{url:string,labels:Record<string,string>,image?:string}}} UpperBarSettings */
 
@@ -55,7 +55,10 @@ export function validateUpperBar(value) {
       !labelsValid(item.labels) ||
       (item.kind === "internal" && item.id !== undefined && !validId(item.id)) ||
       (item.kind === "external" &&
-        (typeof item.url !== "string" || (item.url && !upperBarUrl(item.url))))
+        (typeof item.url !== "string" || (item.url && !upperBarUrl(item.url)))) ||
+      // Only the language control can leave the upper bar; absence keeps it there.
+      (item.placement !== undefined &&
+        (item.kind !== "languages" || !["upper", "main"].includes(item.placement)))
     )
       throw Error("Invalid upper navigation item");
     keys.add(item.key);
@@ -208,6 +211,8 @@ export function projectUpperBar(value, language, page, image = () => undefined) 
       tool("languages")?.labels || {},
       fr ? "Choisir la langue" : "Choose language",
     ),
+    // Added only when set, so the serialized props of existing sites stay unchanged.
+    ...(tool("languages")?.placement === "main" ? { languagesPlacement: "main" } : {}),
   };
   const utilityEntries = value.items.flatMap(
     /** @returns {import("../../src/templates/NavBar.types.js").UtilityEntry[]} */ (item) => {

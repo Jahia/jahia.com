@@ -20,6 +20,7 @@ import type {
   Entry,
   HomeNavbarButtonFields,
   NavbarButton,
+  NavbarLogo,
   NavigationItemFields,
   NavigationPanel,
   NavigationPanelFields,
@@ -472,6 +473,37 @@ export default function NavBar({
         rss: typeof rss;
       })
     : undefined;
+  const logo: NavbarLogo = {
+    href: buildNodeUrl(root),
+    src: buildModuleFileUrl(jahia),
+    current: current.getIdentifier() === root.getIdentifier(),
+  };
+  if (settings?.logo) {
+    // Each optional key is added only when set: the Island serializes undefined keys too.
+    const image = settings.logo.image ? resolveNavigationNode(settings.logo.image) : undefined;
+    if (image && image.isNodeType("jmix:image") && image.hasPermission("jcr:read")) {
+      server.render.addCacheDependency({ path: image.getPath() }, renderContext);
+      const src = navigationUrl(buildNodeUrl(image));
+      if (src) {
+        logo.src = src;
+        logo.custom = true;
+        const size = (name: "j:width" | "j:height") =>
+          image.hasProperty(name) && /^[1-9]\d{0,4}$/.test(image.getPropertyAsString(name))
+            ? image.getPropertyAsString(name)
+            : undefined;
+        const width = size("j:width"),
+          height = size("j:height");
+        if (width && height) {
+          logo.width = width;
+          logo.height = height;
+        }
+      }
+    }
+    const alt = settings.logo.alt[language]?.trim();
+    if (alt) logo.alt = alt;
+    const label = settings.logo.label[language]?.trim();
+    if (label) logo.label = label;
+  }
   const invalidLanguages = new Set(
     current.hasProperty("j:invalidLanguages")
       ? current
@@ -615,11 +647,7 @@ export default function NavBar({
           language,
           search,
 
-          logo: {
-            href: buildNodeUrl(root),
-            src: buildModuleFileUrl(jahia),
-            current: current.getIdentifier() === root.getIdentifier(),
-          },
+          logo,
         }}
       ></Island>
       <span hidden data-jahia-search-payload={searchPayload} />
