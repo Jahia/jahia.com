@@ -292,6 +292,8 @@ export class NavigationManager {
     const rssImage = (this.state.settings.upperBar || this.state.snapshot.upperBar)?.rss.image;
     if (rssImage) ids.add(rssImage);
     if (this.state.settings.logo?.image) ids.add(this.state.settings.logo.image);
+    for (const item of (this.state.settings.upperBar || this.state.snapshot.upperBar)?.items || [])
+      if (item.kind === "text" && item.image) ids.add(item.image);
     this.requestedImages ||= new Set();
     const pending = [...ids].filter(
       (id) => !this.state.imagePreviews[id] && !this.requestedImages.has(id),

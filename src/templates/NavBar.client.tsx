@@ -26,6 +26,7 @@ import type {
   Page,
   UtilityControls,
   UtilityEntry,
+  UtilityText,
 } from "./NavBar.types.js";
 
 const flagStyles = new Map([
@@ -516,6 +517,25 @@ export default function NavBarClient({
       {entry.title}
     </a>
   );
+  const utilityText = (entry: UtilityText) => {
+    const content = (
+      <>
+        {entry.image && <img src={entry.image} alt="" height="20" />}
+        {entry.title}
+      </>
+    );
+    return entry.href ? (
+      <a
+        className={`${classes.utilityLink} ${classes.utilityText}`}
+        href={entry.href}
+        {...tracking({ title: entry.title, href: entry.href, current: false })}
+      >
+        {content}
+      </a>
+    ) : (
+      <span className={classes.utilityText}>{content}</span>
+    );
+  };
   const rssIcon =
     rss && rss.image ? (
       <img src={rss.image} alt="" width="20" height="20" />
@@ -580,7 +600,11 @@ export default function NavBarClient({
           <button
             type="button"
             className={classes.utilityLink}
-            aria-label={`${language.toUpperCase()} · ${controls.languagesLabel}`}
+            aria-label={
+              controls.languagesNameFormat
+                ? controls.languagesNameFormat.replaceAll("{code}", language.toUpperCase())
+                : `${language.toUpperCase()} · ${controls.languagesLabel}`
+            }
             aria-expanded={languageOpen}
             aria-controls={`${id}-languages`}
             onClick={(event) => {
@@ -609,9 +633,10 @@ export default function NavBarClient({
     ? utilityEntries
     : [...utilityEntries, { kind: "rss" }, { kind: "search" }, { kind: "languages" }];
   const utilities = (mobile = false) =>
-    orderedUtilities.map((entry) => {
+    orderedUtilities.map((entry, index) => {
       let control: ReactNode;
-      if ("href" in entry) control = utilityLink(entry);
+      if ("kind" in entry && entry.kind === "text") control = utilityText(entry);
+      else if ("href" in entry) control = utilityLink(entry);
       else if (entry.kind === "rss") control = rssControl;
       else if (entry.kind === "search") control = controls.searchVisible && searchButton(true);
       else
@@ -623,7 +648,19 @@ export default function NavBarClient({
               </div>
             )
           : !languagesInMain && desktopLanguages;
-      return <Fragment key={"href" in entry ? entry.href : entry.kind}>{control}</Fragment>;
+      return (
+        <Fragment
+          key={
+            "kind" in entry && entry.kind === "text"
+              ? `text-${index}`
+              : "href" in entry
+                ? entry.href
+                : entry.kind
+          }
+        >
+          {control}
+        </Fragment>
+      );
     });
   function navbarButton(button: NavbarButton) {
     return (
@@ -659,7 +696,7 @@ export default function NavBarClient({
         className={classes.utilityBar}
         hidden={
           !buttons.some((button) => button.placement === "upper") &&
-          !utilityEntries.some((entry) => "href" in entry) &&
+          !utilityEntries.some((entry) => "href" in entry || entry.kind === "text") &&
           !rss &&
           !controls.searchVisible &&
           !(controls.languagesVisible && langs.length > 1 && !languagesInMain)

@@ -105,9 +105,30 @@ The setting is stored as `placement: "main"` on the `languages` item. The defaul
 **Bandeau supérieur**, is stored as an absent key. The upper bar is hidden when it has no other
 visible item.
 
+The **Langues** item also has a **Nom accessible du bouton** field, per language. The renderer
+replaces `{code}` with the language code, so "{code}, choisir la langue" gives the name "FR, choisir
+la langue". The value is stored in `nameFormats` on the `languages` item. Without a value for the
+current language, the button name is the language code, " · " and the label, as before.
+
+## Text items of the upper bar
+
+**Ajouter un texte** adds a reassurance item that is not a link by default, for example "G2 4,4/5 ·
+ISO/IEC 27001:2022". A text item has a translated label, an optional badge image of the site media
+library and an optional link address. The configuration stores it as an item of kind `text` in
+`upperBar.items`, with `labels`, `image` and `url`. A text item follows the order rules of the other
+items, and a site can have more than one.
+
+The renderer shows a text item only when it has a label in the current language or in English or
+French. The badge image is decorative, so its alternative text is empty, and CSS shows it at a
+height of 1.25rem. With a link address, the item is a link with the tracking attributes of the other
+upper-bar links. The native `utilityItemsData` property of the home page does not accept a text
+item.
+
+## Markup of a site without these settings
+
 The renderer adds a new key to the serialized navbar properties only when a setting is present.
-With no `logo` object and no `placement`, the server sends the same island properties as version
-2.6.9, and the page markup does not change.
+A site can have no `logo` object, no `placement`, no `nameFormats` and no text item. For such a
+site, the server sends the same island properties as version 2.6.9, and the markup does not change.
 
 ## Code delivery versus site content
 

@@ -1,7 +1,15 @@
 import type { JCRNodeWrapper } from "org.jahia.services.content";
 
 export type UtilityTool = "rss" | "search" | "languages";
-export type UtilityEntry = Page | { kind: UtilityTool };
+/** A reassurance item of the upper bar: plain text, with an optional badge image and link. */
+export type UtilityText = {
+  kind: "text";
+  title: string;
+  href?: string;
+  current?: boolean;
+  image?: string;
+};
+export type UtilityEntry = Page | UtilityText | { kind: UtilityTool };
 export type UtilityControls = {
   searchVisible: boolean;
   searchLabel: string;
@@ -9,6 +17,8 @@ export type UtilityControls = {
   languagesLabel: string;
   /** Absent: the language control stays in the upper bar. */
   languagesPlacement?: "main";
+  /** Absent: the button name is "FR · <languagesLabel>". "{code}" is the language code. */
+  languagesNameFormat?: string;
 };
 /** Optional keys are omitted, not undefined, when the site keeps the Jahia logo. */
 export type NavbarLogo = {

@@ -1,4 +1,4 @@
-/** @typedef {{key:string,kind:'internal'|'external'|'rss'|'search'|'languages',visible:boolean,id?:string,url?:string,labels:Record<string,string>,placement?:'upper'|'main'}} UpperItem */
+/** @typedef {{key:string,kind:'internal'|'external'|'text'|'rss'|'search'|'languages',visible:boolean,id?:string,url?:string,image?:string,labels:Record<string,string>,placement?:'upper'|'main',nameFormats?:Record<string,string>}} UpperItem */
 /** @typedef {{key:'contact'|'demo',visible:boolean,target?:string,targets?:Record<string,string>,labels:Record<string,string>,style:'primary'|'secondary',placement:'main'|'upper'}} UpperButton */
 /** @typedef {{items:UpperItem[],buttons:UpperButton[],rss:{url:string,labels:Record<string,string>,image?:string}}} UpperBarSettings */
 
@@ -50,7 +50,7 @@ export function validateUpperBar(value) {
       !object(item) ||
       !validId(item.key) ||
       keys.has(item.key) ||
-      !["internal", "external", "rss", "search", "languages"].includes(item.kind) ||
+      !["internal", "external", "text", "rss", "search", "languages"].includes(item.kind) ||
       typeof item.visible !== "boolean" ||
       !labelsValid(item.labels) ||
       (item.kind === "internal" && item.id !== undefined && !validId(item.id)) ||
@@ -58,11 +58,20 @@ export function validateUpperBar(value) {
         (typeof item.url !== "string" || (item.url && !upperBarUrl(item.url)))) ||
       // Only the language control can leave the upper bar; absence keeps it there.
       (item.placement !== undefined &&
-        (item.kind !== "languages" || !["upper", "main"].includes(item.placement)))
+        (item.kind !== "languages" || !["upper", "main"].includes(item.placement))) ||
+      // A format of the language button name, such as "{code}, choisir la langue".
+      (item.nameFormats !== undefined &&
+        (item.kind !== "languages" || !labelsValid(item.nameFormats))) ||
+      // A text item is not a link by default; its badge image and link address are optional.
+      (item.kind === "text" &&
+        ((item.image !== undefined && !validId(item.image)) ||
+          (item.url !== undefined &&
+            (typeof item.url !== "string" || (item.url && !upperBarUrl(item.url)))))) ||
+      (item.image !== undefined && item.kind !== "text")
     )
       throw Error("Invalid upper navigation item");
     keys.add(item.key);
-    if (!["internal", "external"].includes(item.kind)) {
+    if (!["internal", "external", "text"].includes(item.kind)) {
       if (tools.has(item.kind)) throw Error("Duplicate upper navigation tool");
       tools.add(item.kind);
     }
@@ -213,6 +222,9 @@ export function projectUpperBar(value, language, page, image = () => undefined) 
     ),
     // Added only when set, so the serialized props of existing sites stay unchanged.
     ...(tool("languages")?.placement === "main" ? { languagesPlacement: "main" } : {}),
+    ...(tool("languages")?.nameFormats?.[language]?.trim()
+      ? { languagesNameFormat: tool("languages")?.nameFormats?.[language]?.trim() }
+      : {}),
   };
   const utilityEntries = value.items.flatMap(
     /** @returns {import("../../src/templates/NavBar.types.js").UtilityEntry[]} */ (item) => {
@@ -225,6 +237,20 @@ export function projectUpperBar(value, language, page, image = () => undefined) 
         const title = label(item.labels, item.labels.en?.trim() || item.labels.fr?.trim() || "");
         const href = upperBarUrl(item.url);
         return title && href ? [{ title, href, current: false }] : [];
+      }
+      if (item.kind === "text") {
+        const title = label(item.labels, item.labels.en?.trim() || item.labels.fr?.trim() || "");
+        if (!title) return [];
+        const href = item.url ? upperBarUrl(item.url) : undefined;
+        const badge = item.image ? image(item.image) : undefined;
+        return [
+          {
+            kind: "text",
+            title,
+            ...(href ? { href, current: false } : {}),
+            ...(badge ? { image: badge } : {}),
+          },
+        ];
       }
       return [{ kind: item.kind }];
     },

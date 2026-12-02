@@ -246,3 +246,92 @@ test("the language control moves to the main bar and no longer keeps the upper b
   // The mobile menu keeps its language links.
   assert.ok(byClass(tree, "mobileLanguages"));
 });
+
+test("a text item and a language name format are validated", () => {
+  const text = (fields) => ({
+    ...upperBar(),
+    items: [{ key: "trust", kind: "text", visible: true, labels: { fr: "ISO 27001" }, ...fields }],
+  });
+  assert.doesNotThrow(() => validateUpperBar(text({})));
+  assert.doesNotThrow(() =>
+    validateUpperBar(text({ image: "badge-uuid", url: "https://g2.com/" })),
+  );
+  assert.doesNotThrow(() => validateUpperBar(text({ url: "" })));
+  assert.throws(() => validateUpperBar(text({ image: "../badge" })));
+  assert.throws(() => validateUpperBar(text({ url: "javascript:alert(1)" })));
+  assert.throws(() => validateUpperBar(text({ nameFormats: { fr: "{code}" } })));
+  const twoTexts = text({});
+  twoTexts.items.push({ ...twoTexts.items[0], key: "other" });
+  assert.doesNotThrow(() => validateUpperBar(twoTexts));
+  assert.doesNotThrow(() =>
+    validateUpperBar(upperBar({ nameFormats: { fr: "{code}, choisir la langue" } })),
+  );
+  assert.throws(() => validateUpperBar(upperBar({ nameFormats: { fr: 3 } })));
+  const search = upperBar();
+  search.items[0].image = "badge-uuid";
+  assert.throws(() => validateUpperBar(search));
+});
+
+test("text items project in order, with an optional badge and link", () => {
+  const bar = upperBar({ nameFormats: { fr: " {code}, choisir la langue ", en: "" } });
+  bar.items.unshift(
+    { key: "g2", kind: "text", visible: true, labels: { fr: "G2 4,4/5" }, image: "g2-uuid" },
+    {
+      key: "iso",
+      kind: "text",
+      visible: true,
+      labels: { en: "ISO/IEC 27001:2022" },
+      url: "https://example.com/iso",
+    },
+    { key: "hidden", kind: "text", visible: false, labels: { fr: "Masqué" } },
+    { key: "empty", kind: "text", visible: true, labels: {} },
+  );
+  const images = (id) => (id === "g2-uuid" ? "/files/g2.svg" : undefined);
+  const fr = projectUpperBar(bar, "fr", () => undefined, images);
+  assert.deepEqual(
+    fr.utilityEntries.map((entry) => ({ ...entry })),
+    [
+      { kind: "text", title: "G2 4,4/5", image: "/files/g2.svg" },
+      {
+        kind: "text",
+        title: "ISO/IEC 27001:2022",
+        href: "https://example.com/iso",
+        current: false,
+      },
+      { kind: "search" },
+      { kind: "languages" },
+    ],
+  );
+  assert.equal(fr.controls.languagesNameFormat, "{code}, choisir la langue");
+  const en = projectUpperBar(bar, "en", () => undefined, images);
+  assert.equal(Object.hasOwn(en.controls, "languagesNameFormat"), false);
+});
+
+test("the language button name follows the format, or keeps its default", () => {
+  const button = (tree) => languageButtons(tree)[0].props["aria-label"];
+  assert.equal(button(renderNavBar(baseProps())), "FR · Choisir la langue");
+  const props = baseProps();
+  props.controls = { ...props.controls, languagesNameFormat: "{code}, choisir la langue" };
+  assert.equal(button(renderNavBar(props)), "FR, choisir la langue");
+});
+
+test("a text item renders as text, or as a link with an address, and shows the upper bar", () => {
+  const props = baseProps({
+    utilityEntries: [
+      { kind: "text", title: "G2 4,4/5", image: "/files/g2.svg" },
+      { kind: "text", title: "ISO/IEC 27001:2022", href: "https://example.com/iso" },
+    ],
+  });
+  props.controls = { ...props.controls, languagesVisible: false };
+  const tree = renderNavBar(props);
+  const inner = byClass(tree, "utilityInner");
+  const plain = nodes(inner).find(
+    (node) => node.type === "span" && node.props.className === "utilityText",
+  );
+  assert.ok(plain);
+  const badge = nodes(plain).find((node) => node.type === "img");
+  assert.equal(badge.props.alt, "");
+  const link = nodes(inner).find((node) => node.type === "a");
+  assert.equal(link.props.href, "https://example.com/iso");
+  assert.equal(byClass(tree, "utilityBar").props.hidden, false);
+});

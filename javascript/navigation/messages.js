@@ -22,6 +22,14 @@ export const messages = {
     upperPrimary: "Principal",
     upperSecondary: "Secondaire",
     upperInvalidPage: "Choisissez une page de ce site.",
+    upperText: "Texte",
+    upperAddText: "Ajouter un texte",
+    upperTextAddress: "Adresse du lien (facultatif)",
+    upperTextNoImage: "Aucune image",
+    upperTextRemoveImage: "Retirer l’image",
+    upperLanguagesName: "Nom accessible du bouton",
+    upperLanguagesNameHelp:
+      "Facultatif. {code} est remplacé par le code de la langue, par exemple « {code}, choisir la langue ». Sans valeur, le nom est « FR · » suivi du libellé.",
     logoTitle: "Logo",
     logoHelp:
       "Sans réglage, la barre affiche le logo Jahia. Le texte alternatif décrit l’image. Le nom du lien est lu par les lecteurs d’écran à la place de l’image, par exemple « CMS Security by Jahia, accueil ».",
@@ -181,6 +189,14 @@ export const messages = {
     upperPrimary: "Primary",
     upperSecondary: "Secondary",
     upperInvalidPage: "Choose a page from this site.",
+    upperText: "Text",
+    upperAddText: "Add a text",
+    upperTextAddress: "Link address (optional)",
+    upperTextNoImage: "No image",
+    upperTextRemoveImage: "Remove the image",
+    upperLanguagesName: "Accessible name of the button",
+    upperLanguagesNameHelp:
+      "Optional. {code} is replaced by the language code, for example “{code}, choose language”. Without a value, the name is “FR · ” followed by the label.",
     logoTitle: "Logo",
     logoHelp:
       "Without a setting, the bar shows the Jahia logo. The text alternative describes the image. Screen readers read the link name instead of the image, for example “CMS Security by Jahia, home”.",

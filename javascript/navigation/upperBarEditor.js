@@ -41,6 +41,14 @@ export function changeLogo(manager, change) {
 }
 const hasText = (map) => Object.values(map || {}).some((value) => value.trim());
 function chooseLogoImage(manager) {
+  chooseImage(manager, manager.state.settings.logo?.image, (uuid) =>
+    changeLogo(manager, (logo) => {
+      logo.image = uuid;
+    }),
+  );
+}
+/** Opens the native image picker; `apply` receives the UUID of a readable jmix:image. */
+function chooseImage(manager, current, apply) {
   const t = manager.text(),
     site = manager.state.snapshot.site;
   if (manager.state.busy || manager.state.contextChanged) return;
@@ -57,7 +65,7 @@ function chooseLogoImage(manager) {
       ? "fr"
       : "en",
     isMultiple: false,
-    value: manager.state.settings.logo?.image,
+    value: current,
     setValue: async (items) => {
       if (!manager.alive || manager.state.snapshot.site !== site) return;
       try {
@@ -67,9 +75,7 @@ function chooseLogoImage(manager) {
         manager.setState({
           imagePreviews: { ...manager.state.imagePreviews, [image.uuid]: image },
         });
-        changeLogo(manager, (logo) => {
-          logo.image = image.uuid;
-        });
+        apply(image.uuid);
         requestAnimationFrame(() => {
           if (trigger?.isConnected) trigger.focus();
         });
@@ -79,27 +85,30 @@ function chooseLogoImage(manager) {
     },
   });
 }
+/** Returns the loaded preview of an image, and loads it once when it is missing. */
+function imagePreview(manager, id) {
+  if (!id) return null;
+  const image = manager.state.imagePreviews[id];
+  manager.requestedImages ||= new Set();
+  if (!image && !manager.requestedImages.has(id)) {
+    manager.requestedImages.add(id);
+    loadIconImage(id, manager.state.contentLanguage)
+      .then((preview) => ({ [id]: preview }))
+      .catch(() => ({ [id]: { unavailable: true } }))
+      .then((result) => {
+        if (manager.alive)
+          manager.setState({ imagePreviews: { ...manager.state.imagePreviews, ...result } });
+      });
+  }
+  return image || null;
+}
 function renderLogo(manager) {
   const ui = window.jahia.moonstone,
     t = manager.text(),
     s = manager.state,
     lang = s.contentLanguage,
     logo = s.settings.logo || { alt: {}, label: {} };
-  const image = logo.image ? s.imagePreviews[logo.image] : null;
-  if (logo.image && !image) {
-    manager.requestedImages ||= new Set();
-    if (!manager.requestedImages.has(logo.image)) {
-      const id = logo.image;
-      manager.requestedImages.add(id);
-      loadIconImage(id, lang)
-        .then((preview) => ({ [id]: preview }))
-        .catch(() => ({ [id]: { unavailable: true } }))
-        .then((result) => {
-          if (manager.alive)
-            manager.setState({ imagePreviews: { ...manager.state.imagePreviews, ...result } });
-        });
-    }
-  }
+  const image = imagePreview(manager, logo.image);
   return [
     h(ui.Typography, { component: "h2", variant: "heading", children: t.logoTitle }, "logo"),
     h(ui.Typography, { component: "p", variant: "body", children: t.logoHelp }, "logo-help"),
@@ -269,6 +278,61 @@ function pagePicker(manager, key, value, onChange) {
     "page-" + key,
   );
 }
+function renderTextBadge(manager, item, update) {
+  const ui = window.jahia.moonstone,
+    t = manager.text(),
+    s = manager.state,
+    image = imagePreview(manager, item.image);
+  return h(
+    "div",
+    {
+      className: "navigationIconPreview",
+      children: [
+        image?.url ? h("img", { src: image.url, alt: "", height: 20 }, "image") : null,
+        h(
+          ui.Typography,
+          {
+            component: "span",
+            variant: "body",
+            children: image?.unavailable
+              ? t.imageUnavailable
+              : image?.name || (item.image ? t.logoLoading : t.upperTextNoImage),
+          },
+          "name",
+        ),
+        h(
+          ui.Button,
+          {
+            label: t.chooseImage,
+            variant: "outlined",
+            isDisabled: s.busy || s.contextChanged,
+            onClick: () =>
+              chooseImage(manager, item.image, (uuid) =>
+                update((row) => {
+                  row.image = uuid;
+                }),
+              ),
+          },
+          "choose",
+        ),
+        h(
+          ui.Button,
+          {
+            label: t.upperTextRemoveImage,
+            variant: "ghost",
+            isDisabled: s.busy || s.contextChanged || !item.image,
+            onClick: () =>
+              update((row) => {
+                delete row.image;
+              }),
+          },
+          "remove",
+        ),
+      ],
+    },
+    "badge-" + item.key,
+  );
+}
 export function renderUpperBar(manager) {
   const ui = window.jahia.moonstone,
     t = manager.text(),
@@ -283,6 +347,7 @@ export function renderUpperBar(manager) {
       rss: t.upperRss,
       search: t.upperSearch,
       languages: t.upperLanguages,
+      text: t.upperText,
     })[kind];
   const action = (label, handler, disabled = false, key = label, accessibleName = label) =>
     h(
@@ -398,6 +463,39 @@ export function renderUpperBar(manager) {
                               )
                             : null,
                           item.kind === "languages"
+                            ? translatedField(
+                                t.upperLanguagesName,
+                                item.nameFormats,
+                                (next, value) => {
+                                  const row = next.items.find((entry) => entry.key === item.key);
+                                  row.nameFormats ||= {};
+                                  row.nameFormats[lang] = value;
+                                  if (!Object.values(row.nameFormats).some((text) => text.trim()))
+                                    delete row.nameFormats;
+                                },
+                              )
+                            : null,
+                          item.kind === "languages"
+                            ? h(
+                                ui.Typography,
+                                {
+                                  component: "p",
+                                  variant: "caption",
+                                  children: t.upperLanguagesNameHelp,
+                                },
+                                "languages-name-help",
+                              )
+                            : null,
+                          item.kind === "text" ? renderTextBadge(manager, item, update) : null,
+                          item.kind === "text"
+                            ? manager.field(t.upperTextAddress, item.url || "", (value) =>
+                                update((row) => {
+                                  if (value.trim()) row.url = value.trim();
+                                  else delete row.url;
+                                }),
+                              )
+                            : null,
+                          item.kind === "languages"
                             ? manager.select(
                                 t.upperPlacement,
                                 item.placement || "upper",
@@ -441,9 +539,11 @@ export function renderUpperBar(manager) {
         {
           className: "navigationOrderActions",
           children: [
-            ...["internal", "external"].map((kind) =>
+            ...["internal", "external", "text"].map((kind) =>
               action(
-                kind === "internal" ? t.upperAddPage : t.upperAddExternal,
+                { internal: t.upperAddPage, external: t.upperAddExternal, text: t.upperAddText }[
+                  kind
+                ],
                 () =>
                   change((next) => {
                     next.items.push({
