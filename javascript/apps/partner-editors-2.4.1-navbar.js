@@ -2877,7 +2877,7 @@
     self.active = true;
     import(
       (window.contextJsParameters.contextPath || "") +
-        "/modules/jahiacom/javascript/navigation/manager.js?editor=tabs-1"
+        "/modules/jahiacom/javascript/navigation/manager.js?editor=tabs-2"
     )
       .then(function (module) {
         if (self.active)

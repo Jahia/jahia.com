@@ -1,4 +1,4 @@
-import { renderUpperBar, setupUpperPicker } from "./upperBarEditor.js?editor=tabs-1";
+import { renderUpperBar, setupUpperPicker } from "./upperBarEditor.js?editor=tabs-2";
 import { emptySection } from "./model.js";
 import {
   load,
@@ -8,8 +8,8 @@ import {
   sourceLabel,
   loadIconImage,
   loadPreviewReferences,
-} from "./api.js?editor=tabs-1";
-import { messages } from "./messages.js?editor=tabs-1";
+} from "./api.js?editor=tabs-2";
+import { messages } from "./messages.js?editor=tabs-2";
 import { navigationRows, navigationColumnRows, assignedColumn } from "./structure.js";
 
 const h = (type, props = {}, key = null) => ({
@@ -73,7 +73,7 @@ export class NavigationManager {
       link.rel = "stylesheet";
       link.href =
         (window.contextJsParameters.contextPath || "") +
-        "/modules/jahiacom/javascript/navigation/manager.css?editor=tabs-1";
+        "/modules/jahiacom/javascript/navigation/manager.css?editor=tabs-2";
       document.head.append(link);
     }
     this.lastContext = context();
@@ -291,6 +291,9 @@ export class NavigationManager {
         if (choice?.kind === "image") ids.add(choice.id);
     const rssImage = (this.state.settings.upperBar || this.state.snapshot.upperBar)?.rss.image;
     if (rssImage) ids.add(rssImage);
+    if (this.state.settings.logo?.image) ids.add(this.state.settings.logo.image);
+    for (const item of (this.state.settings.upperBar || this.state.snapshot.upperBar)?.items || [])
+      if (item.kind === "text" && item.image) ids.add(item.image);
     this.requestedImages ||= new Set();
     const pending = [...ids].filter(
       (id) => !this.state.imagePreviews[id] && !this.requestedImages.has(id),

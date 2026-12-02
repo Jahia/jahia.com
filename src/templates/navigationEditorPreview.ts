@@ -3,7 +3,13 @@ import type { JCRNodeWrapper } from "org.jahia.services.content";
 import type { NavigationSettings } from "../../javascript/navigation/model.js";
 import { validateSettings } from "../../javascript/navigation/model.js";
 import { automaticNavigation } from "./automaticNavigation.js";
-import type { NavbarButton, UtilityEntry, UtilityControls, Page } from "./NavBar.types.js";
+import type {
+  NavbarButton,
+  NavbarLogo,
+  UtilityEntry,
+  UtilityControls,
+  Page,
+} from "./NavBar.types.js";
 
 export type PreviewNode = {
   id: string;
@@ -238,4 +244,25 @@ export function upperBarEditorPreview(
   return projectUpperBar(settings.upperBar, language, page, (id: string) =>
     upperBarUrl(imageUrls[id], true),
   ) as UpperBarPreview;
+}
+
+/** Unsaved logo settings over the rendered logo. Image dimensions come from the stored node only. */
+export function logoEditorPreview(
+  settings: NavigationSettings,
+  language: "fr" | "en",
+  imageUrls: Record<string, string> = {},
+): Partial<NavbarLogo> | undefined {
+  validateSettings(settings);
+  if (!settings.logo) return;
+  const preview: Partial<NavbarLogo> = {};
+  const src = settings.logo.image ? upperBarUrl(imageUrls[settings.logo.image], true) : undefined;
+  if (src) {
+    preview.src = src;
+    preview.custom = true;
+  }
+  const alt = settings.logo.alt[language]?.trim();
+  if (alt) preview.alt = alt;
+  const label = settings.logo.label[language]?.trim();
+  if (label) preview.label = label;
+  return preview;
 }

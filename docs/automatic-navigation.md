@@ -77,6 +77,59 @@ Its first edit stores an optional `upperBar` object in the navigation configurat
 it does not modify existing home/site properties. Without it, native rendering stays
 active. The previous navbar renderer remains available through the stored mode.
 
+## Site logo and language placement
+
+The **Bandeau supérieur** tab also contains a **Logo** section. A site that leaves this section empty
+shows the Jahia logo, with the alternative text "Jahia" and no link name, as before.
+
+The **Logo** section has three optional settings:
+
+- **Choisir une image**: an image of the site media library. **Revenir au logo Jahia** removes the
+  choice.
+- **Texte alternatif du logo**: the text alternative of the image, per language. The default value
+  is "Jahia".
+- **Nom du lien du logo**: the accessible name of the link to Home, per language. Screen readers read
+  this name instead of the image, for example "CMS Security by Jahia, accueil".
+
+The configuration stores these settings in an optional `logo` object, next to `sections` and
+`upperBar`. A change to the logo does not create the `upperBar` override, so the native upper-bar
+values of the home page stay active. The renderer uses an image only when it is a `jmix:image` of the
+same site that the visitor can read. Otherwise the Jahia logo stays. When the image node has
+`j:width` and `j:height`, the `img` element receives these dimensions, and CSS shows the image at a
+height of 2rem.
+
+The **Langues** item of the upper bar has an **Emplacement** setting, with the same two values as
+the buttons. **Menu principal** moves the language control from the upper bar to the main bar on
+desktop screens, before the buttons. The mobile menu keeps the language links in the same place.
+The setting is stored as `placement: "main"` on the `languages` item. The default placement,
+**Bandeau supérieur**, is stored as an absent key. The upper bar is hidden when it has no other
+visible item.
+
+The **Langues** item also has a **Nom accessible du bouton** field, per language. The renderer
+replaces `{code}` with the language code, so "{code}, choisir la langue" gives the name "FR, choisir
+la langue". The value is stored in `nameFormats` on the `languages` item. Without a value for the
+current language, the button name is the language code, " · " and the label, as before.
+
+## Text items of the upper bar
+
+**Ajouter un texte** adds a reassurance item that is not a link by default, for example "G2 4,4/5 ·
+ISO/IEC 27001:2022". A text item has a translated label, an optional badge image of the site media
+library and an optional link address. The configuration stores it as an item of kind `text` in
+`upperBar.items`, with `labels`, `image` and `url`. A text item follows the order rules of the other
+items, and a site can have more than one.
+
+The renderer shows a text item only when it has a label in the current language or in English or
+French. The badge image is decorative, so its alternative text is empty, and CSS shows it at a
+height of 1.25rem. With a link address, the item is a link with the tracking attributes of the other
+upper-bar links. The native `utilityItemsData` property of the home page does not accept a text
+item.
+
+## Markup of a site without these settings
+
+The renderer adds a new key to the serialized navbar properties only when a setting is present.
+A site can have no `logo` object, no `placement`, no `nameFormats` and no text item. For such a
+site, the server sends the same island properties as version 2.6.9, and the markup does not change.
+
 ## Code delivery versus site content
 
 The package contains the feature, not the local site's saved selections, columns

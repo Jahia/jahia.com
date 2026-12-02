@@ -22,9 +22,11 @@ import type {
   Entry,
   Group,
   NavbarButton,
+  NavbarLogo,
   Page,
   UtilityControls,
   UtilityEntry,
+  UtilityText,
 } from "./NavBar.types.js";
 
 const flagStyles = new Map([
@@ -224,7 +226,7 @@ const destinationOf = (group: Group) =>
 export default function NavBarClient({
   automatic: initialAutomatic = false,
   buttons: initialButtons = [],
-  logo,
+  logo: initialLogo,
   entries: initialEntries,
   editorPreviewSite,
   utilityEntries: initialUtilityEntries = [],
@@ -238,7 +240,7 @@ export default function NavBarClient({
   automatic?: boolean;
   editorPreviewSite?: string;
   buttons?: NavbarButton[];
-  logo: { href: string; src: string; current: boolean };
+  logo: NavbarLogo;
   entries: Entry[];
   utilityEntries?: UtilityEntry[];
   controls: UtilityControls;
@@ -250,12 +252,22 @@ export default function NavBarClient({
   const [editorPreview, setEditorPreview] = useState<{
     entries: Entry[];
     upper?: UpperBarPreview;
+    logo?: Partial<NavbarLogo>;
   } | null>(null);
   const entries = editorPreview?.entries || initialEntries;
   const buttons = editorPreview?.upper?.buttons || initialButtons;
   const utilityEntries = editorPreview?.upper?.utilityEntries || initialUtilityEntries;
   const controls = editorPreview?.upper?.controls || initialControls;
   const rss = editorPreview?.upper ? editorPreview.upper.rss : initialRss;
+  const logo = editorPreview?.logo
+    ? {
+        ...initialLogo,
+        ...editorPreview.logo,
+        // A preview image has no known dimensions: CSS sizes it by height.
+        ...(editorPreview.logo.src ? { width: undefined, height: undefined } : {}),
+      }
+    : initialLogo;
+  const languagesInMain = controls.languagesPlacement === "main";
   const automatic = editorPreview ? true : initialAutomatic;
   const id = useId();
   const nav = useRef<HTMLElement>(null);
@@ -352,7 +364,7 @@ export default function NavBarClient({
       )
         return;
       try {
-        const { navigationEditorPreview, upperBarEditorPreview } =
+        const { navigationEditorPreview, upperBarEditorPreview, logoEditorPreview } =
           await import("./navigationEditorPreview.js");
         if (!active) return;
         const draft = navigationEditorPreview(
@@ -373,7 +385,12 @@ export default function NavBarClient({
           event.data.imageUrls || {},
           event.data.references || [],
         );
-        setEditorPreview({ entries: draft, upper });
+        const previewLogo = logoEditorPreview(
+          event.data.settings,
+          language === "fr" ? "fr" : "en",
+          event.data.imageUrls || {},
+        );
+        setEditorPreview({ entries: draft, upper, logo: previewLogo });
         const index = draft.findIndex(
           (entry) => entry.id === event.data.selected && !("href" in entry),
         );
@@ -500,6 +517,25 @@ export default function NavBarClient({
       {entry.title}
     </a>
   );
+  const utilityText = (entry: UtilityText) => {
+    const content = (
+      <>
+        {entry.image && <img src={entry.image} alt="" height="20" />}
+        {entry.title}
+      </>
+    );
+    return entry.href ? (
+      <a
+        className={`${classes.utilityLink} ${classes.utilityText}`}
+        href={entry.href}
+        {...tracking({ title: entry.title, href: entry.href, current: false })}
+      >
+        {content}
+      </a>
+    ) : (
+      <span className={classes.utilityText}>{content}</span>
+    );
+  };
   const rssIcon =
     rss && rss.image ? (
       <img src={rss.image} alt="" width="20" height="20" />
@@ -564,7 +600,11 @@ export default function NavBarClient({
           <button
             type="button"
             className={classes.utilityLink}
-            aria-label={`${language.toUpperCase()} · ${controls.languagesLabel}`}
+            aria-label={
+              controls.languagesNameFormat
+                ? controls.languagesNameFormat.replaceAll("{code}", language.toUpperCase())
+                : `${language.toUpperCase()} · ${controls.languagesLabel}`
+            }
             aria-expanded={languageOpen}
             aria-controls={`${id}-languages`}
             onClick={(event) => {
@@ -593,9 +633,10 @@ export default function NavBarClient({
     ? utilityEntries
     : [...utilityEntries, { kind: "rss" }, { kind: "search" }, { kind: "languages" }];
   const utilities = (mobile = false) =>
-    orderedUtilities.map((entry) => {
+    orderedUtilities.map((entry, index) => {
       let control: ReactNode;
-      if ("href" in entry) control = utilityLink(entry);
+      if ("kind" in entry && entry.kind === "text") control = utilityText(entry);
+      else if ("href" in entry) control = utilityLink(entry);
       else if (entry.kind === "rss") control = rssControl;
       else if (entry.kind === "search") control = controls.searchVisible && searchButton(true);
       else
@@ -606,8 +647,20 @@ export default function NavBarClient({
                 {languages}
               </div>
             )
-          : desktopLanguages;
-      return <Fragment key={"href" in entry ? entry.href : entry.kind}>{control}</Fragment>;
+          : !languagesInMain && desktopLanguages;
+      return (
+        <Fragment
+          key={
+            "kind" in entry && entry.kind === "text"
+              ? `text-${index}`
+              : "href" in entry
+                ? entry.href
+                : entry.kind
+          }
+        >
+          {control}
+        </Fragment>
+      );
     });
   function navbarButton(button: NavbarButton) {
     return (
@@ -643,10 +696,10 @@ export default function NavBarClient({
         className={classes.utilityBar}
         hidden={
           !buttons.some((button) => button.placement === "upper") &&
-          !utilityEntries.some((entry) => "href" in entry) &&
+          !utilityEntries.some((entry) => "href" in entry || entry.kind === "text") &&
           !rss &&
           !controls.searchVisible &&
-          !(controls.languagesVisible && langs.length > 1)
+          !(controls.languagesVisible && langs.length > 1 && !languagesInMain)
         }
       >
         <div className={classes.utilityInner}>
@@ -662,13 +715,24 @@ export default function NavBarClient({
             <a
               href={logo.href}
               aria-current={logo.current ? "page" : undefined}
+              aria-label={logo.label}
               data-element-url={logo.href}
               data-element-type="image"
               data-element-text="Jahia Logo"
               data-element-location="header"
               data-element-name="nav/logo"
             >
-              <img src={logo.src} alt="Jahia" width="70" height="32" />
+              {logo.custom ? (
+                <img
+                  src={logo.src}
+                  alt={logo.alt || "Jahia"}
+                  width={logo.width}
+                  height={logo.height}
+                  data-custom-logo
+                />
+              ) : (
+                <img src={logo.src} alt={logo.alt || "Jahia"} width="70" height="32" />
+              )}
             </a>
           </div>
           <div className={classes.desktopBar}>
@@ -760,6 +824,7 @@ export default function NavBarClient({
             )}
           </div>
           <div className={classes.actions} data-theme="day">
+            {languagesInMain && <div className={classes.mainLanguages}>{desktopLanguages}</div>}
             {controls.searchVisible && !mobileOpen && (
               <div className={classes.mobileSearch}>{searchButton()}</div>
             )}
