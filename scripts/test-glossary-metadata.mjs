@@ -1,17 +1,21 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+import ts from "typescript";
 import { registerHooks } from "node:module";
 import { fileURLToPath } from "node:url";
 
 // Exercise the real server adapter without a Jahia deployment or credentials.
 let context;
 let queryResults = [];
+let nativeLink;
 const dependencies = [];
 globalThis.__glossaryMetadataHarness = {
   context: () => context,
   query: () => queryResults,
   depend: (value) => dependencies.push(value.path),
+  nativeLink: (node) => nativeLink(node),
 };
 const hooks = registerHooks({
   resolve(specifier, ctx, next) {
@@ -32,7 +36,7 @@ const hooks = registerHooks({
         export const useServerContext = h.context;
         export const useJCRQuery = h.query;
         export const getChildNodes = (node, _limit, _offset, filter = () => true) => node.children.filter(filter);
-        export const buildNodeUrl = node => '/native/' + node.getName() + '.html';
+        export const buildNodeUrl = h.nativeLink;
         export const server = { render: { addCacheDependency: h.depend } };`,
       };
     return next(url, ctx);
@@ -41,7 +45,10 @@ const hooks = registerHooks({
 const { faqQuestions, entrySchemas, hubSchemas, mergeSchemas, serializeSchema } =
   await import("../src/contents/GlossaryEntry/structuredData.ts");
 const { glossaryMetadata } = await import("../src/contents/GlossaryEntry/metadata.server.ts");
-const { glossaryEntries } = await import("../src/views/Glossary/entries.server.ts");
+const entryReader = await import("../src/views/Glossary/entries.server.ts");
+const { glossaryEntries } = entryReader;
+const jahia = await import("@jahia/javascript-modules-library");
+const updatedDate = await import("../src/views/Glossary/updatedDate.ts");
 
 test("FAQ reflects sanitized visible text, inline punctuation, entities, lists and edits", () => {
   const html = `<p>Intro ignored</p><h3>Qu’est-ce qu’un <em>CMS</em> ?</h3><p>L’<strong>application</strong> &amp; le site.</p><ul><li>Un</li><li>Deux</li></ul><script>hidden()</script><h3>Empty?</h3><h3>Next?</h3><p>Answer</p>`;
@@ -198,11 +205,17 @@ function fixture(language) {
     },
   };
   queryResults = [component];
+  nativeLink = (node) => {
+    if (node.nativeError) throw node.nativeError;
+    return "/native/" + node.getName() + ".html";
+  };
   globalThis.Java = {
     type: () => ({
       getBean: () => ({
-        getVanityUrlForWorkspaceAndLocale: (node) =>
-          node.vanity ? { isActive: () => true, getUrl: () => node.vanity } : null,
+        getVanityUrlForWorkspaceAndLocale: (node) => {
+          if (node.vanityError) throw node.vanityError;
+          return node.vanity ? { isActive: () => true, getUrl: () => node.vanity } : null;
+        },
       }),
     }),
   };
@@ -288,6 +301,111 @@ test("missing vanity and optional image references do not break rendering", () =
     throw new Error("Unresolved weak reference");
   };
   assert.equal(glossaryMetadata({ "jcr:title": "Portal" }, "Home").image, undefined);
+});
+
+test("glossary pages keep healthy metadata when one term or URL fails in FR and EN", (t) => {
+  const warnings = t.mock.method(console, "warn", () => {});
+  for (const language of ["fr", "en"]) {
+    const { entry, index, folder } = fixture(language);
+    entry.vanityError = new Error("Vanity resolution failed");
+    const broken = node("bad-link", "jahiacom:glossaryEntry", {}, folder);
+    broken.vanityError = new Error("Vanity resolution failed");
+    broken.nativeError = new Error("Native URL resolution failed");
+    const unreadable = node("bad-translation", "jahiacom:glossaryEntry", {}, folder);
+    node("j:translation_" + language, "jnt:translation", {}, unreadable);
+    unreadable.getNode = () => {
+      throw new Error("Translation lookup failed");
+    };
+    context.mainNode = index;
+    const result = glossaryMetadata({ "jcr:title": "Glossary" }, "Home");
+    assert.equal(result.url, "https://www.jahia.com" + index.vanity);
+    const terms = JSON.parse(result.jsonLd[0]).hasDefinedTerm;
+    assert.deepEqual(
+      terms.map((term) => term.url),
+      ["https://www.jahia.com/native/web-portal.html"],
+    );
+    assert.ok(
+      warnings.mock.calls.some(({ arguments: [message] }) =>
+        message.includes("/bad-translation (" + language + "): Error: Translation lookup failed"),
+      ),
+    );
+    assert.ok(
+      warnings.mock.calls.some(({ arguments: [message] }) =>
+        message.includes("/bad-link (" + language + "): Error: Native URL resolution failed"),
+      ),
+    );
+  }
+});
+
+test("a metadata failure is contained on both a hub and a term detail", (t) => {
+  const warnings = t.mock.method(console, "warn", () => {});
+  const { entry, index } = fixture("en");
+  context.renderContext.getURLGenerator = () => {
+    throw new Error("URL generator failed");
+  };
+  for (const mainNode of [index, entry]) {
+    context.mainNode = mainNode;
+    assert.equal(glossaryMetadata({ "jcr:title": "Glossary" }, "Home"), undefined);
+  }
+  assert.equal(warnings.mock.callCount(), 2);
+});
+
+test("directory keeps readable cards and their text when a translation or link fails", (t) => {
+  t.mock.method(console, "warn", () => {});
+  const filename = new URL("../src/views/Glossary/default.server.tsx", import.meta.url);
+  const { outputText } = ts.transpileModule(readFileSync(filename, "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
+  });
+  let view;
+  const imports = {
+    "@jahia/javascript-modules-library": {
+      ...jahia,
+      Island: "Island",
+      Render: "Render",
+      jahiaComponent: (_options, component) => {
+        view = component;
+      },
+    },
+    "./entries.server.js": entryReader,
+    "./updatedDate.js": updatedDate,
+    "./Glossary.client.jsx": { default: "Glossary" },
+    "react/jsx-runtime": { jsx: (type, props) => ({ type, props }) },
+  };
+  runInNewContext(outputText, { exports: {}, require: (id) => imports[id] });
+  for (const language of ["fr", "en"]) {
+    const { component, entry, folder, translation } = fixture(language);
+    entry.nativeError = new Error("Native URL resolution failed");
+    const healthy = node(
+      "healthy",
+      "jahiacom:glossaryEntry",
+      { "jcr:title": "Healthy term" },
+      folder,
+    );
+    const stale = node("stale", "jahiacom:glossaryEntry", {}, folder);
+    stale.children = [translation];
+    stale.getNode = () => {
+      throw new Error("Translation lookup failed");
+    };
+    const {
+      props: {
+        props: { entries },
+      },
+    } = view(
+      { entriesFolder: folder },
+      {
+        currentNode: component,
+        currentResource: context.currentResource,
+        renderContext: { isEditMode: () => false },
+      },
+    );
+    assert.deepEqual(
+      Array.from(entries, (entry) => [entry.title, entry.url]),
+      [
+        ["Portal", ""],
+        ["Healthy term", "/native/" + healthy.name + ".html"],
+      ],
+    );
+  }
 });
 
 test.after(() => {

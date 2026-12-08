@@ -25,15 +25,17 @@ export function TermRow({ entry }: { entry: GlossaryItem }) {
     <article className={classes.card}>
       <h3>{entry.title}</h3>
       <p>{entry.summary}</p>
-      <CTA
-        secondary
-        href={entry.url}
-        location="glossary"
-        name="term-detail"
-        aria-label={`${t("glossary.readTerm")} : ${entry.title}`}
-      >
-        {t("glossary.readTerm")}
-      </CTA>
+      {entry.url && (
+        <CTA
+          secondary
+          href={entry.url}
+          location="glossary"
+          name="term-detail"
+          aria-label={`${t("glossary.readTerm")} : ${entry.title}`}
+        >
+          {t("glossary.readTerm")}
+        </CTA>
+      )}
     </article>
   );
 }
