@@ -1,5 +1,9 @@
 # Jahia.com Template Set Changelog
 
+## 2.7.1
+
+* Keep glossary pages available when a term or its URL cannot be resolved during rendering.
+
 ## 2.7.0
 
 * Add optional navbar settings: a site logo with its text alternative and the accessible name of its link, a main-bar placement and a name format for the language control, and upper-bar text items with an optional badge image and link. A site without these settings keeps the same markup.
