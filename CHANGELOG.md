@@ -1,5 +1,9 @@
 # Jahia.com Template Set Changelog
 
+## 2.7.2
+
+* Push page metadata to the dataLayer on every page, without waiting for jExperience.
+
 ## 2.7.1
 
 * Keep glossary pages available when a term or its URL cannot be resolved during rendering.
