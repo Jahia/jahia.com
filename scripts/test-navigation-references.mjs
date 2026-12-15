@@ -39,9 +39,12 @@ const node = (name, extra = {}) => ({
 });
 
 // Exercise the actual server components with JCR failures, without changing site content.
-function harness() {
+function harness({ search = null, matches = [] } = {}) {
   const views = new Map();
   const cache = new Map();
+  const queryCalls = [];
+  const searchDependencies = new Set();
+  const session = {};
   let navProps;
   const current = node("current");
   const lib = {
@@ -53,13 +56,19 @@ function harness() {
     buildModuleFileUrl: (url) => url,
     getChildNodes: (root) => root.children || [],
     getSiteLocales: () => ({ en: { getDisplayLanguage: () => "English" } }),
-    // eslint-disable-next-line @eslint-react/no-unnecessary-use-prefix -- Match the Jahia hook API in this mock.
-    useJCRQuery: () => [],
+    getNodesByJCRQuery: (querySession, query, limit, offset = 0) => {
+      queryCalls.push({ querySession, query, limit });
+      return matches.slice(offset, offset + limit);
+    },
     // eslint-disable-next-line @eslint-react/no-unnecessary-use-prefix -- Match the Jahia hook API in this mock.
     useServerContext: () => ({
-      renderContext: { getRequest: () => ({ getParameter: () => null }), isEditMode: () => false },
+      renderContext: {
+        getRequest: () => ({ getParameter: (name) => (name === "search" ? search : null) }),
+        getMainResource: () => ({ getNode: () => ({ getSession: () => session }) }),
+        isEditMode: () => false,
+      },
     }),
-    server: { render: { addCacheDependency() {} } },
+    server: { render: { addCacheDependency: ({ path }) => searchDependencies.add(path) } },
     Island: ({ props, children }) => {
       navProps = props;
       return jsx("nav", { children });
@@ -109,6 +118,9 @@ function harness() {
   const navbar = load(resolve("src/templates/NavBar.tsx")).default;
   load(resolve("src/templates/footer.server.tsx"));
   return {
+    queryCalls,
+    searchDependencies,
+    session,
     nav(site, children, home = {}) {
       renderTree(
         navbar({ site, root: node("home", { children, ...home }), current, language: "en" }),
@@ -127,6 +139,41 @@ function harness() {
     },
   };
 }
+
+test("navigation skips JCR for missing, blank and invalid searches", () => {
+  for (const [search, requested] of [
+    [null, false],
+    ["  ", false],
+    ["x", true],
+    ["!!!", true],
+  ]) {
+    const h = harness({ search });
+    const { search: payload } = h.nav(node("site"), []);
+    assert.equal(h.queryCalls.length, 0);
+    assert.equal(payload.requested, requested);
+    assert.equal(payload.invalid, requested);
+    assert.equal(payload.results.length, 0);
+  }
+});
+
+test("valid searches use the rendering session and limit ranked results in JCR", () => {
+  const matches = Array.from({ length: 25 }, (_, index) => node(`match-${index}`));
+  const h = harness({ search: "  gestion éditoriale  ", matches });
+  const { search } = h.nav(node("site"), []);
+  assert.equal(h.queryCalls.length, 1);
+  const [{ querySession, query, limit }] = h.queryCalls;
+  assert.equal(querySession, h.session);
+  assert.equal(limit, 20);
+  assert.match(query, /ISDESCENDANTNODE\(result, '\/sites\/test\/site'\)/);
+  assert.match(query, /CONTAINS\(result\.\*, 'gestion éditoriale'\)/);
+  assert.match(query, /ORDER BY SCORE\(result\) DESC/);
+  assert.equal(search.query, "gestion éditoriale");
+  assert.equal(search.invalid, false);
+  assert.equal(search.results.length, 20);
+  assert.equal(search.results.at(-1).url, "/match-19.html");
+  assert.ok(h.searchDependencies.has("/sites/test/match-19"));
+  assert.ok(!h.searchDependencies.has("/sites/test/match-20"));
+});
 
 test("footer EDIT keeps the original native areas and does not turn icons into edit buttons", () => {
   const h = harness();
@@ -572,167 +619,6 @@ test("one mixed navigation list preserves tools between individual links", () =>
   assert.equal(Object.hasOwn(props.controls, "order"), false);
 });
 
-function inlineSettingsHarness({ readOnly = false } = {}) {
-  const registrations = new Map();
-  const registry = {
-    add: (type, key, value) => registrations.set(type + "/" + key, value),
-    get: (type, key) => registrations.get(type + "/" + key),
-  };
-  for (const kind of ["Text", "Checkbox", "Picker"]) {
-    const selector = { cmp: (props) => ({ type: "Native" + kind, props }) };
-    if (kind === "Picker") selector.resolver = () => selector;
-    registry.add("selectorType", kind, selector);
-  }
-  runInNewContext(
-    readFileSync(resolve("javascript/apps/partner-editors-2.4.1-navbar.js"), "utf8"),
-    {
-      window: {
-        jahia: {
-          uiExtender: { registry },
-          moonstone: { Button: "Button", Field: "Field", Typography: "Typography" },
-          jcontent: { ContentEditorContext: { Consumer: "EditorContextConsumer" } },
-        },
-      },
-      document: { documentElement: { lang: "fr" } },
-    },
-  );
-  const names = [
-    "utilitySearchVisible",
-    "utilitySearchLabel",
-    "utilityLanguagesVisible",
-    "utilityLanguagesLabel",
-    "utilityRssVisible",
-    "utilityRssLabel",
-    "utilityRssUrl",
-    "utilityRssImage",
-  ];
-  const fields = ["utilityItemsData", ...names].map((propertyName) => ({
-    name: "home_" + propertyName,
-    propertyName,
-    nodeType: "jahiacommix:homeUtilityNavigation",
-    visible: true,
-    readOnly,
-    displayName: propertyName,
-    selectorType: propertyName.endsWith("Visible")
-      ? "Checkbox"
-      : propertyName.endsWith("Image")
-        ? "Picker"
-        : "Text",
-  }));
-  const value = JSON.stringify([{ kind: "rss" }, { kind: "search" }, { kind: "languages" }]);
-  const values = Object.fromEntries(
-    fields.map((field) => [
-      field.name,
-      field.propertyName === "utilityItemsData"
-        ? value
-        : field.propertyName.endsWith("Visible")
-          ? true
-          : "original-" + field.propertyName,
-    ]),
-  );
-  const writes = [];
-  const form = {
-    values,
-    setFieldValue(name, value) {
-      writes.push([name, value]);
-      values[name] = value;
-    },
-    setFieldTouched() {},
-  };
-  const fieldset = { fields };
-  const context = { sections: [{ fieldSets: [fieldset] }], onSectionsUpdate() {} };
-  const hook = registry.get("selectorType.onChange", "jahiacomInlineUtilitySettings");
-  const render = () => {
-    const nodes = [];
-    function visit(tree) {
-      if (Array.isArray(tree)) return tree.forEach(visit);
-      if (!tree || typeof tree !== "object") return;
-      if (typeof tree.type === "function") return visit(tree.type(tree.props));
-      nodes.push(tree);
-      visit(tree.props?.children);
-    }
-    visit(
-      registry
-        .get("selectorType", "UtilityItemsPicker")
-        .cmp({ field: fieldset.fields[0], value, form, editorContext: { uilang: "fr" } }),
-    );
-    return nodes;
-  };
-  return { hook, context, fieldset, value, values, writes, render };
-}
-
-test("inline tool settings reuse native values, hide duplicate controls and do not write on open", () => {
-  const h = inlineSettingsHarness();
-  const original = { ...h.values };
-  h.hook.onChange(undefined, h.value, h.fieldset.fields[0], h.context);
-  assert.deepEqual(h.values, original);
-  assert.equal(h.writes.length, 0);
-  assert.equal(h.fieldset.fields.filter((field) => field.visible).length, 1);
-  const nodes = h.render();
-  assert.ok(nodes.some((n) => n.type === "label" && n.props.htmlFor === "home_utilitySearchLabel"));
-  const consumer = nodes.find((n) => n.type === "EditorContextConsumer");
-  const initialValues = {};
-  const syncNode = consumer.props.children({ initialValues });
-  const sync = new syncNode.type(syncNode.props);
-  const beforeLanguageChange = h.fieldset.fields[0];
-  sync.componentDidUpdate({ initialValues });
-  assert.equal(h.fieldset.fields[0], beforeLanguageChange);
-  sync.props = consumer.props.children({ initialValues: { language: "en" } }).props;
-  sync.componentDidUpdate({ initialValues });
-  assert.notEqual(h.fieldset.fields[0], beforeLanguageChange);
-  assert.equal(h.writes.length, 0);
-  assert.equal(nodes.filter((n) => n.type === "details").length, 3);
-  assert.ok(nodes.filter((n) => n.type === "details").every((n) => !n.props.open));
-  const checkbox = nodes.find(
-    (n) => n.type === "NativeCheckbox" && n.props.field.propertyName === "utilitySearchVisible",
-  );
-  const fieldBefore = h.fieldset.fields[0];
-  checkbox.props.onChange(false);
-  assert.equal(h.values.home_utilitySearchVisible, false);
-  assert.equal(h.values.home_utilityItemsData, h.value);
-  assert.notEqual(h.fieldset.fields[0], fieldBefore);
-  assert.equal(
-    h
-      .render()
-      .find(
-        (n) => n.type === "NativeCheckbox" && n.props.field.propertyName === "utilitySearchVisible",
-      ).props.value,
-    false,
-  );
-  const label = h
-    .render()
-    .find((n) => n.type === "NativeText" && n.props.field.propertyName === "utilitySearchLabel");
-  label.props.onChange("Find");
-  assert.equal(h.values.home_utilitySearchLabel, "Find");
-  assert.equal(h.values.home_utilityRssUrl, original.home_utilityRssUrl);
-  assert.equal(h.values.home_utilityRssImage, original.home_utilityRssImage);
-  const image = h.render().find((n) => n.type === "NativePicker");
-  image.props.onChange("new-image-id");
-  assert.equal(h.values.home_utilityRssImage, "new-image-id");
-  h.render()
-    .find((n) => n.type === "Button" && n.props.label === "Retirer l’image")
-    .props.onClick();
-  assert.equal(h.values.home_utilityRssImage, undefined);
-  assert.equal(h.values.home_utilityItemsData, h.value);
-});
-
-test("inline settings respect field permissions and keep native controls if metadata is incomplete", () => {
-  const h = inlineSettingsHarness({ readOnly: true });
-  h.hook.onChange(undefined, h.value, h.fieldset.fields[0], h.context);
-  for (const node of h.render().filter((n) => n.type?.startsWith("Native")))
-    node.props.onChange("changed");
-  assert.equal(h.writes.length, 0);
-  const incomplete = inlineSettingsHarness();
-  incomplete.fieldset.fields.pop();
-  incomplete.hook.onChange(
-    undefined,
-    incomplete.value,
-    incomplete.fieldset.fields[0],
-    incomplete.context,
-  );
-  assert.ok(incomplete.fieldset.fields.every((field) => field.visible));
-});
-
 test("navbar buttons use home labels, styles, placement and order without reviving cleared legacy links", () => {
   const values = {
     primaryCTALink: node("demo"),
@@ -830,19 +716,16 @@ function footerEditorRegistry() {
       });
     registry.add("selectorType", kind, selector);
   }
-  runInNewContext(
-    readFileSync(resolve("javascript/apps/partner-editors-2.4.1-navbar.js"), "utf8"),
-    {
-      window: {
-        jahia: {
-          uiExtender: { registry },
-          moonstone: { Button: "Button", Field: "Field", Typography: "Typography" },
-          jcontent: { ContentEditorContext: { Consumer: "EditorContextConsumer" } },
-        },
+  runInNewContext(readFileSync(resolve("javascript/apps/content-editor-v2.js"), "utf8"), {
+    window: {
+      jahia: {
+        uiExtender: { registry },
+        moonstone: { Button: "Button", Field: "Field", Typography: "Typography" },
+        jcontent: { ContentEditorContext: { Consumer: "EditorContextConsumer" } },
       },
-      document: { documentElement: { lang: "fr" } },
     },
-  );
+    document: { documentElement: { lang: "fr" } },
+  });
   return registry;
 }
 

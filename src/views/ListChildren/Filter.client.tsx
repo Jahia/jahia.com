@@ -1,4 +1,5 @@
 import { type FormEvent, type ReactNode, useEffect, useRef } from "react";
+import { clsx } from "clsx";
 import { restoreResourceFilters, saveResourceFilters } from "../../components/resourceSession.js";
 import { updateCascadingSelects } from "../../components/CascadingSelects.client.jsx";
 
@@ -13,7 +14,15 @@ const applyFilters = (form: HTMLFormElement, stateId: string) => {
   saveResourceFilters(form, stateId);
 };
 
-export default function Filter({ children, stateId }: { children: ReactNode; stateId: string }) {
+export default function Filter({
+  children,
+  stateId,
+  className,
+}: {
+  children: ReactNode;
+  stateId: string;
+  className?: string;
+}) {
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (!ref.current) return;
@@ -24,7 +33,7 @@ export default function Filter({ children, stateId }: { children: ReactNode; sta
   return (
     <form
       ref={ref}
-      className="_stack-8"
+      className={clsx("_stack-8", className)}
       onSubmit={(event) => {
         event.preventDefault();
       }}

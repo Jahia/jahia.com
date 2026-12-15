@@ -1,3 +1,4 @@
+import { isDirectAccessLanding } from "../../templates/directAccessLanding.js";
 import { buildNodeUrl } from "@jahia/javascript-modules-library";
 import type { JCRNodeWrapper } from "org.jahia.services.content";
 import { RESOURCE_MODEL } from "./contentModel.js";
@@ -168,9 +169,13 @@ const resolveResourceType = (
 };
 
 /** Resolve presentation only for candidates that will actually be rendered. */
+export const resourceDescription = (node: JCRNodeWrapper) =>
+  firstString(node, RESOURCE_MODEL.properties.descriptions);
+
 export const cardPresentation = (node: JCRNodeWrapper) => ({
   url: buildNodeUrl(node),
   image: referencedNodes(node, RESOURCE_MODEL.properties.images)[0],
+  description: resourceDescription(node),
 });
 
 export const toCard = (
@@ -194,7 +199,7 @@ export const toCard = (
     return null;
   }
 
-  if (!isPublished(node)) return null;
+  if (isDirectAccessLanding(node) || !isPublished(node)) return null;
 
   // Blog kind does not depend on categories. Pages still need them to resolve kind.
   const categories =
@@ -213,13 +218,9 @@ export const toCard = (
   return {
     id: identity(node),
     title,
-    description: firstString(node, RESOURCE_MODEL.properties.descriptions),
-    url: includePresentation ? buildNodeUrl(node) : "",
+    ...(includePresentation ? cardPresentation(node) : { url: "", description: "" }),
     date,
     timestamp: Number.isFinite(timestamp) ? timestamp : 0,
-    image: includePresentation
-      ? referencedNodes(node, RESOURCE_MODEL.properties.images)[0]
-      : undefined,
     kind: resourceType.kind,
     typeLabel: "label" in resourceType ? resourceType.label : undefined,
     taxonomyIds: includeTaxonomy
@@ -233,7 +234,15 @@ export const toCard = (
   };
 };
 
-const unique = (items: ResourceCardData[]) => {
+type ResourceCandidate = ResourceCardData & { node: JCRNodeWrapper };
+
+const candidateCards = (nodes: JCRNodeWrapper[], allowGenericResource = false) =>
+  nodes.flatMap((node): ResourceCandidate[] => {
+    const card = toCard(node, { allowGenericResource, includePresentation: false });
+    return card ? [{ ...card, node }] : [];
+  });
+
+const unique = (items: ResourceCandidate[]) => {
   const seen = new Set<string>();
   return items.filter((item) => !seen.has(item.id) && seen.add(item.id));
 };
@@ -256,6 +265,8 @@ export function selectResources({
   currentNode,
   count,
   mode,
+  automaticTopics,
+  loadUnfilteredCandidates,
   thematicIds,
   contentTypeIds,
   legacyIds = [],
@@ -267,6 +278,8 @@ export function selectResources({
   currentNode: JCRNodeWrapper;
   count: number;
   mode: SelectionMode;
+  automaticTopics?: JCRNodeWrapper[];
+  loadUnfilteredCandidates?: () => JCRNodeWrapper[];
   thematicIds: string[];
   contentTypeIds: string[];
   legacyIds?: string[];
@@ -275,47 +288,51 @@ export function selectResources({
 }) {
   const minimum = Math.max(1, Math.min(count, minimumItems));
   const currentId = identity(currentNode);
-  const automatic = unique(
-    candidates
-      .map((node) => toCard(node))
-      .filter((item): item is ResourceCardData => Boolean(item)),
-  )
-    .filter((item) => item.id !== currentId)
-    .sort(byNewest);
+  const present = (items: ResourceCandidate[]): ResourceCardData[] =>
+    items.length >= minimum
+      ? items.slice(0, count).map(({ node, ...item }) => ({ ...item, ...cardPresentation(node) }))
+      : [];
+
+  const eligible = (pool: JCRNodeWrapper[]) =>
+    unique(candidateCards(pool)).filter((item) => item.id !== currentId);
+  if (mode === "automatic") {
+    const topics = (automaticTopics ?? articleResourceTopics(currentNode)).map(identity);
+    const rank = (pool: JCRNodeWrapper[]) =>
+      eligible(pool)
+        .filter((item) => matchesAny(item, topics))
+        .sort(byNewest);
+    const ranked = rank(candidates);
+    // Keep the original result order for ties, including at the last visible slot.
+    if (
+      loadUnfilteredCandidates &&
+      ranked.slice(1, count + 1).some((item, index) => byNewest(ranked[index], item) === 0)
+    ) {
+      return present(rank(loadUnfilteredCandidates()));
+    }
+    // Relevance takes precedence over filling every slot for categorized articles.
+    return present(ranked);
+  }
+
+  const automatic = eligible(candidates).sort(byNewest);
   const hasCategoryFilters =
     thematicIds.length > 0 || contentTypeIds.length > 0 || legacyIds.length > 0;
   const filterPool = hasCategoryFilters
-    ? unique(
-        candidates
-          .map((node) => toCard(node, { allowGenericResource: true }))
-          .filter((item): item is ResourceCardData => Boolean(item)),
-      )
+    ? unique(candidateCards(candidates, true))
         .filter((item) => item.id !== currentId)
         .sort(byNewest)
     : automatic;
 
   if (mode === "manual") {
-    const manual = unique(
-      manualNodes
-        .map((node) => toCard(node, { allowGenericResource: true }))
-        .filter((item): item is ResourceCardData => Boolean(item)),
-    ).filter((item) => item.id !== currentId);
+    const manual = unique(candidateCards(manualNodes, true)).filter(
+      (item) => item.id !== currentId,
+    );
     const fallback = filterPool.filter(
       (item) => matchesFilters(item, thematicIds, contentTypeIds) && matchesAny(item, legacyIds),
     );
     const selected = completeFallback
       ? unique([...manual, ...fallback, ...automatic]).slice(0, count)
       : manual;
-    return selected.length >= minimum ? selected.slice(0, count) : [];
-  }
-
-  if (mode === "automatic") {
-    const topics = articleResourceTopics(currentNode).map(identity);
-    const related =
-      topics.length > 0 ? automatic.filter((item) => matchesAny(item, topics)) : automatic;
-    // Relevance takes precedence over filling every slot for categorized articles.
-    const selected = related.slice(0, count);
-    return selected.length >= minimum ? selected : [];
+    return present(selected);
   }
 
   const filtered = filterPool.filter(
@@ -324,5 +341,5 @@ export function selectResources({
   const selected = completeFallback
     ? unique([...filtered, ...automatic]).slice(0, count)
     : filtered;
-  return selected.length >= minimum ? selected.slice(0, count) : [];
+  return present(selected);
 }

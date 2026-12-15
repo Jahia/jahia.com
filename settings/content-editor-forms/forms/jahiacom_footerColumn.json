@@ -1,0 +1,46 @@
+{
+  "nodeType": "jahiacom:footerColumn",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "jahiacom-form-identity",
+          "labelKey": "jahiacom:jahiacom.form.group.identity",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "jcr:title",
+              "rank": 1,
+              "declaringNodeType": "mix:title"
+            },
+            {
+              "name": "ce:systemName",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "jahiacom-form-links",
+          "labelKey": "jahiacom:jahiacom.form.group.links",
+          "rank": 2,
+          "fields": [
+            {
+              "name": "links",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:footerColumn",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.footerColumn.links.label",
+              "descriptionKey": "jahiacom:jahiacom.editor.jahiacom.footerColumn.links.help"
+            },
+            {
+              "name": "selectedLinkLabels",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:footerColumn"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

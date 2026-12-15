@@ -25,6 +25,12 @@ Three tabs centralize the configuration:
 - **Bandeau supérieur**: internal/external links, tools, translated labels, visibility
   and order, plus the two existing CTA buttons and their native styles/placements.
 
+Manage the navbar through this extension. Content Editor page, menu-group, Home
+and site forms omit the former navbar controls. Before switching an existing
+site to the extension, carry over any labels, links, icons and presentation
+settings still sourced from the old controls. The saved JCR definitions and
+read fallbacks support existing sites during that transition.
+
 Parents start collapsed. Collapse all / Expand all only changes the editor display.
 Changing a branch's column keeps its descendants with it. Child pages can only be
 reordered within their own parent. No drag-and-drop handle is required. New items

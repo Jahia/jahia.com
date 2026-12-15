@@ -1,18 +1,19 @@
 import type { JCRNodeWrapper } from "org.jahia.services.content";
 
+export interface EntryResource {
+  id: string;
+  title: string;
+  url: string;
+  kind: string;
+  description?: string;
+}
+
 export interface Props {
   "resources"?: Array<JCRNodeWrapper | null>;
-  "resourceDisplayCount"?: "3" | "6" | "9";
-  "conceptTerms"?: string[];
-  "conceptScope"?: string[];
-  "conceptSignals"?: string[];
-  "preferEducational"?: boolean;
   "indexLabel"?: string;
   "editorialDate"?: string;
   "autoTermLinks"?: boolean;
   "mergedInto"?: JCRNodeWrapper;
-  "autoLinks"?: boolean;
-  "linkThemes"?: JCRNodeWrapper[];
   "indexPage"?: JCRNodeWrapper;
   "jcr:title"?: string;
   "summary": string;

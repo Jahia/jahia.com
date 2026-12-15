@@ -1,0 +1,21 @@
+{
+  "nodeType": "jnt:file",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "<main>",
+          "fields": [
+            {
+              "name": "j:filename",
+              "declaringNodeType": "jnt:file",
+              "labelKey": "jahiacom:jahiacom.editor.jnt.file.j_filename.label"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

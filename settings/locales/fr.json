@@ -27,16 +27,8 @@
       "americas": "Amériques",
       "apac": "Asie-Pacifique"
     },
-    "solutionIntroduction": "Un <strong>Solution Partner</strong> est une entreprise formée et certifiée par Jahia — intégrateur, ESN ou agence — qui prend en charge votre projet de bout en bout et mobilise des consultants experts de la plateforme.",
-    "regionEyebrow": "Une couverture internationale",
-    "regionTitle": "Des partenaires proches de vous",
-    "regionIntroduction": "Choisissez une région pour afficher directement les partenaires correspondants dans l’annuaire.",
     "regionCount_one": "{{count}} partenaire",
     "regionCount_other": "{{count}} partenaires",
-    "showRegion": "Voir les partenaires",
-    "catalogEyebrow": "Annuaire partenaires",
-    "catalogTitle": "Trouvez le partenaire adapté à votre projet",
-    "catalogIntroduction": "Affinez l’annuaire par région, puis ouvrez une carte pour consulter la fiche complète du partenaire.",
     "count_one": "{{count}} partenaire affiché",
     "count_other": "{{count}} partenaires affichés",
     "empty": "Aucun partenaire ne correspond à ces filtres.",
@@ -51,7 +43,6 @@
     "expertiseTitle": "Leurs domaines d’expertise",
     "partnerType": "Type de partenaire",
     "partnerSince": "Partenaire depuis",
-    "locations": "Implantations",
     "partnershipEyebrow": "Le partenariat avec Jahia",
     "partnershipTitle": "En quoi ils sont partenaires Jahia",
     "level": "Niveau",
@@ -74,26 +65,19 @@
     "allCategories": "Toutes les catégories",
     "featured": "À la une",
     "allArticles": "Tous les articles",
-    "readArticle": "Lire l’article",
     "updatedOn": "Mis à jour le",
     "featuredArticles": "Article à la une",
-    "cluster": "Cluster",
-    "allClusters": "Tous les clusters",
-    "theme": "Thématique",
-    "allThemes": "Toutes les thématiques",
     "applyFilters": "Appliquer",
     "resetFilters": "Réinitialiser",
     "noResults": "Aucun article ne correspond à ces filtres.",
     "pagination": "Pagination du blog",
     "selectPage": "Choisir une page",
     "previousPage": "Précédente",
-    "nextPage": "Suivante",
-    "pageCount": "Page {{page}} sur {{count}}"
+    "nextPage": "Suivante"
   },
   "breadcrumb": {
     "label": "Fil d’Ariane",
-    "home": "Accueil",
-    "blog": "Blog"
+    "home": "Accueil"
   },
   "resourceCarousel": {
     "eyebrow": "À découvrir",
@@ -103,7 +87,6 @@
     "pagination": "Pagination",
     "pageStatus": "Page {{page}} sur {{total}}",
     "goToPage": "Aller à la page {{page}}",
-    "blog": "Blog",
     "types": {
       "blog": "Blog",
       "webinar": "Webinaire",
@@ -117,15 +100,11 @@
     "emptyInEdit": "Le carrousel ne contient pas assez de contenus publiés correspondant aux critères."
   },
   "advancedListChildren": {
-    "all": "Tous",
-    "allNamed": "{{title}}",
     "selectOption": "Sélectionner une option",
-    "apply": "Appliquer",
     "reset": "Réinitialiser"
   },
   "glossary": {
     "entries": "Entrées",
-    "letters": "Lettres couvertes",
     "updated": "Dernière mise à jour",
     "directory": "Entrées du glossaire",
     "search": "Rechercher dans le glossaire",
@@ -140,7 +119,6 @@
     "noResults": "Aucune entrée trouvée",
     "tryAgain": "Essayez un autre terme ou une abréviation.",
     "clear": "Effacer la recherche",
-    "backToIndex": "Retour à l'index",
     "backToTop": "Remonter au début du glossaire",
     "readTerm": "En savoir plus",
     "terms_one": "{{count}} terme",
@@ -152,29 +130,10 @@
     "comparisonMissing": "Ajoutez la distinction avant de publier cette fiche.",
     "example": "Exemple concret",
     "faq": "Questions fréquentes",
-    "overview": "Le glossaire en chiffres",
-    "author": "Auteur",
     "editorialDate": "Date éditoriale",
     "backToGlossary": "Retour au glossaire",
     "resourcesTitle": "Ressources sur ce terme",
-    "explore": "Pour aller plus loin",
-    "readResource": "Consulter la ressource",
-    "kinds": {
-      "article": "Article",
-      "solution": "Solution",
-      "customerStory": "Cas client",
-      "whitepaper": "Livre blanc",
-      "webinar": "Webinaire",
-      "resource": "Ressource",
-      "infographic": "Infographie",
-      "product": "Produit",
-      "video": "Vidéo"
-    },
-    "suggestionsLoading": "Chargement des ressources et termes associés…",
-    "suggestionsError": "Les suggestions n’ont pas pu être chargées.",
-    "suggestionsRetry": "Réessayer",
-    "resourcesEmpty": "Aucune ressource associée à ce terme.",
-    "suggestionsNoScript": "JavaScript est nécessaire pour afficher les suggestions."
+    "readResource": "Consulter la ressource"
   },
   "pressRoom": {
     "year": "Année",
@@ -220,6 +179,10 @@
     "irregular-1-2": "Alternez une ligne pleine largeur et une ligne de deux contenus. Exemples : 1, 3, 4, 6 ou 7 contenus.",
     "irregular-3-2": "Sur grand écran : deux contenus, puis trois par ligne. Pour équilibrer aussi la version tablette : 7, 10, 12 ou 15 contenus.",
     "irregular-67-33": "Deux contenus par ligne, avec le plus large à gauche puis à droite. Utilisez un nombre pair de contenus."
+  },
+  "summary": {
+    "editorTitle": "Résumé de la page",
+    "editorHelp": "Le résumé est en pause. Les réglages de ce composant sont conservés."
   },
   "cardCarousel": {
     "defaultTitle": "Carrousel de cartes",

@@ -105,7 +105,8 @@ function buildGlossaryMetadata(
   if (!isEntry && !hub) return undefined;
   const depend = (node: JCRNodeWrapper) =>
     server.render.addCacheDependency({ path: node.getPath() }, renderContext);
-  const language = currentResource.getLocale().getLanguage();
+  const locale = currentResource.getLocale();
+  const language = locale.getLanguage();
   const home = renderContext.getSite().getHome();
   depend(renderContext.getSite());
   depend(mainNode);
@@ -140,8 +141,7 @@ function buildGlossaryMetadata(
     available: (node) => {
       try {
         depend(node);
-        if (!node.hasPermission("jcr:read") || !node.hasI18N(currentResource.getLocale()))
-          return false;
+        if (!node.hasPermission("jcr:read") || !node.hasI18N(locale)) return false;
         const translation = "j:translation_" + language;
         if (node.hasNode(translation)) depend(node.getNode(translation));
         return (
@@ -157,9 +157,7 @@ function buildGlossaryMetadata(
     resolve: (id) => {
       try {
         const target = home.getSession().getNodeByIdentifier(id);
-        return target.getPath().startsWith(renderContext.getSite().getPath() + "/")
-          ? target
-          : undefined;
+        return target.getPath().startsWith(home.getPath() + "/") ? target : undefined;
       } catch {
         return undefined;
       }
@@ -189,7 +187,7 @@ function buildGlossaryMetadata(
       editorialDate: read(mainNode, "editorialDate"),
       modified: translatedNode ? read(translatedNode, "jcr:lastModified") : undefined,
       faq: read(mainNode, "faq"),
-      faqItems: selectedFaqItems(mainNode),
+      faqItems: selectedFaqItems(mainNode, locale, depend),
       breadcrumbs,
     });
   } else {

@@ -32,7 +32,8 @@
             {
               "name": "selectionMode",
               "declaringNodeType": "jahiacom:resourceCarousel",
-              "rank": 1
+              "rank": 1,
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.resourceCarousel.selectionMode.label"
             },
             {
               "name": "itemCount",
@@ -41,21 +42,47 @@
               "selectorType": "CarouselItemCount"
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "name": "jahiacom-settings",
+      "labelKey": "jahiacom:jahiacom.editor.settings",
+      "requiredPermission": "viewContentTab",
+      "rank": 1.5,
+      "expanded": false,
+      "fieldSets": [
         {
-          "name": "resources-options",
-          "labelKey": "jahiacom:jahiacom_resourceCarousel.form.options",
-          "descriptionKey": "jahiacom:jahiacom_resourceCarousel.form.optionsHelp",
-          "rank": 5,
+          "name": "jahiacom-settings-selectionDetails",
+          "labelKey": "jahiacom:jahiacom.form.group.selectionDetails",
+          "rank": 1,
           "fields": [
             {
-              "name": "completeFallback",
+              "name": "sourceRoot",
               "declaringNodeType": "jahiacom:resourceCarousel",
               "rank": 1
             },
             {
-              "name": "sourceRoot",
+              "name": "completeFallback",
               "declaringNodeType": "jahiacom:resourceCarousel",
+              "rank": 2,
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.resourceCarousel.completeFallback.label"
+            }
+          ]
+        },
+        {
+          "name": "jahiacom-settings-appearance",
+          "labelKey": "jahiacom:jahiacom.form.group.appearance",
+          "rank": 2,
+          "fields": [
+            {
+              "name": "theme",
+              "declaringNodeType": "jahiacommix:container",
+              "rank": 1
+            },
+            {
+              "name": "background",
+              "declaringNodeType": "jahiacommix:container",
               "rank": 2
             },
             {

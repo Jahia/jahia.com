@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-const filterNames = ["filter1", "filter2"] as const;
+const filterNames = ["filter1", "filter2", "topic", "author"] as const;
 const stateKey = "jahiaBlogFilters";
 
 export default function BlogFilterUrl() {

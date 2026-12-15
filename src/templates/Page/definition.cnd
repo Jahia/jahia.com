@@ -5,3 +5,6 @@
   jmix:hiddenType // Prevent this type from being suggested in the content picker
   orderable
  + * (jahiacommix:rootComponent)
+
+[jahiacommix:authorProfileRedirect] mixin
+ - authorProfileTarget (weakreference, picker) < 'jahiacom:blogAuthor'

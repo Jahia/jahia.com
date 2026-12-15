@@ -1,0 +1,42 @@
+{
+  "nodeType": "jahiacom:logoCarousel",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "<main>",
+          "fields": [
+            {
+              "name": "logos",
+              "declaringNodeType": "jahiacom:logoCarousel",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.logoCarousel.logos.label"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "jahiacom-settings",
+      "labelKey": "jahiacom:jahiacom.editor.settings",
+      "requiredPermission": "viewContentTab",
+      "rank": 1.5,
+      "expanded": false,
+      "fieldSets": [
+        {
+          "name": "jahiacom-settings-appearance",
+          "labelKey": "jahiacom:jahiacom.editor.group.appearance",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "mode",
+              "declaringNodeType": "jahiacom:logoCarousel",
+              "rank": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

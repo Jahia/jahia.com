@@ -17,7 +17,6 @@ import { createHoverIntent } from "./hoverIntent.js";
 import { automaticNavigationColumns } from "./automaticNavigationColumns.js";
 import { CTA } from "../mixins/CTA/index.jsx";
 import SearchDialog, { type SearchState } from "./Search.client.jsx";
-
 import type {
   Entry,
   Group,
@@ -29,15 +28,8 @@ import type {
   UtilityText,
 } from "./NavBar.types.js";
 
-const flagStyles = new Map([
-  ["fr", classes.frenchFlag],
-  ["en", classes.englishFlag],
-]);
-
-const LanguageFlag = ({ language }: { language: string }) => {
-  const flag = flagStyles.get(language);
-  return flag ? <span className={`${classes.languageFlag} ${flag}`} aria-hidden="true" /> : null;
-};
+const LanguageFlag = ({ src }: { src?: string }) =>
+  src ? <img className={classes.languageFlag} src={src} alt="" width={24} height={18} /> : null;
 
 const NavigationLabel = ({ entry, showIcon }: { entry: Entry; showIcon: boolean }) => (
   <span className={classes.entryLabel} data-weight={entry.weight}>
@@ -232,7 +224,6 @@ export default function NavBarClient({
   utilityEntries: initialUtilityEntries = [],
   controls: initialControls,
   rss: initialRss,
-
   langs,
   language,
   search,
@@ -245,7 +236,7 @@ export default function NavBarClient({
   utilityEntries?: UtilityEntry[];
   controls: UtilityControls;
   rss?: { href?: string; label: string; pendingLabel: string; image?: string } | false;
-  langs: Array<{ language: string; name: string; href: string }>;
+  langs: Array<{ language: string; name: string; href: string; flag?: string }>;
   language: string;
   search: SearchState;
 }) {
@@ -274,14 +265,12 @@ export default function NavBarClient({
   const trigger = useRef<HTMLElement | null>(null);
   const mobileMenuTrigger = useRef<HTMLButtonElement>(null);
   const pendingSubmenuFocus = useRef<{ index: number; panel: HTMLElement } | null>(null);
-
   const searchTrigger = useRef<HTMLElement | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [submenu, setSubmenu] = useState<number | null>(null);
   const [languageOpen, setLanguageOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(search.requested);
   const fr = language === "fr";
-
   const hoverIntent = useMemo(
     () =>
       createHoverIntent((index) => {
@@ -331,7 +320,6 @@ export default function NavBarClient({
   }, [submenu]);
   const close = () => {
     pendingSubmenuFocus.current = null;
-
     hoverIntent.cancel();
     setMobileOpen(false);
     setSubmenu(null);
@@ -578,9 +566,8 @@ export default function NavBarClient({
       {utility && controls.searchLabel}
     </button>
   );
-  const currentFlag =
-    flagStyles.has(language) && langs.some((entry) => entry.language === language);
-  const languages = langs.map(({ name, href, language: code }) => (
+  const currentFlag = langs.find((entry) => entry.language === language)?.flag;
+  const languages = langs.map(({ name, href, language: code, flag }) => (
     <a
       key={code}
       href={href}
@@ -588,8 +575,7 @@ export default function NavBarClient({
       lang={code}
       aria-current={code === language ? "true" : undefined}
     >
-      <LanguageFlag language={code} />
-
+      <LanguageFlag src={flag} />
       {name}
     </a>
   ));
@@ -614,7 +600,7 @@ export default function NavBarClient({
             }}
           >
             {currentFlag ? (
-              <LanguageFlag language={language} />
+              <LanguageFlag src={currentFlag} />
             ) : (
               <span className="i-ri:global-line" aria-hidden="true" />
             )}
@@ -787,7 +773,6 @@ export default function NavBarClient({
                       onKeyDown={(event) => enterSubmenu(event, index)}
                     >
                       <NavigationLabel entry={entry} showIcon={automatic} />
-
                       <span className="i-ri:arrow-down-wide-line" aria-hidden="true" />
                     </a>
                   ) : (
@@ -806,7 +791,6 @@ export default function NavBarClient({
                       }}
                     >
                       <NavigationLabel entry={entry} showIcon={automatic} />
-
                       <span className="i-ri:arrow-down-wide-line" aria-hidden="true" />
                     </button>
                   )}
@@ -913,7 +897,6 @@ export default function NavBarClient({
                   }}
                 >
                   {!destinationOf(entry) && <NavigationLabel entry={entry} showIcon={automatic} />}
-
                   <span
                     className={
                       submenu === index ? "i-ri:arrow-up-wide-line" : "i-ri:arrow-down-wide-line"

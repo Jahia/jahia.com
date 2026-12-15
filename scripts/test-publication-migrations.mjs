@@ -57,6 +57,6 @@ test("glossary LIVE memo reads as guest and never mutates publication or content
   assert.doesNotMatch(source, /doExecuteWithSystemSession|\.publish\(|\.unpublish\(/);
   assert.doesNotMatch(source, /session\.save\(|node\.setProperty\(|node\.addNode\(/);
   assert.match(source, /hasPermission\('jcr:read'\)/);
-  assert.match(source, /requested\.size\(\)>128/);
-  assert.match(source, /editorialCharacters\+size<=12000000/);
+  assert.match(source, /entries\.size\(\)>=2048/);
+  assert.match(source, /characters\+size>2000000/);
 });

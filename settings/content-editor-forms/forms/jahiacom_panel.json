@@ -1,0 +1,71 @@
+{
+  "nodeType": "jahiacom:panel",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "jahiacom-form-text",
+          "labelKey": "jahiacom:jahiacom.form.group.text",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "jcr:title",
+              "rank": 1,
+              "declaringNodeType": "mix:title"
+            },
+            {
+              "name": "ce:systemName",
+              "rank": 2
+            },
+            {
+              "name": "body",
+              "rank": 3,
+              "declaringNodeType": "jahiacom:panel"
+            }
+          ]
+        },
+        {
+          "name": "jahiacom-form-media",
+          "labelKey": "jahiacom:jahiacom.form.group.media",
+          "rank": 2,
+          "fields": [
+            {
+              "name": "image",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:panel"
+            },
+            {
+              "name": "imageCredit",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:panel"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "jahiacom-settings",
+      "labelKey": "jahiacom:jahiacom.editor.settings",
+      "requiredPermission": "viewContentTab",
+      "rank": 1.5,
+      "expanded": false,
+      "fieldSets": [
+        {
+          "name": "jahiacom-settings-display",
+          "labelKey": "jahiacom:jahiacom.form.group.display",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "swap",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:panel",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.panel.swap.label"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

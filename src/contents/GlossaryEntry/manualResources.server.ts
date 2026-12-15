@@ -1,7 +1,7 @@
 import { buildNodeUrl } from "@jahia/javascript-modules-library";
 import type { JCRNodeWrapper } from "org.jahia.services.content";
-import { toCard } from "../../views/ResourceCarousel/selection.server.js";
-import type { EntryResource } from "./deferredSuggestions.js";
+import { resourceDescription, toCard } from "../../views/ResourceCarousel/selection.server.js";
+import type { EntryResource } from "./types.js";
 
 /** Preserve the editor's order and never complete a manual selection with automatic matches. */
 export function manualResources(
@@ -36,7 +36,7 @@ export function manualResources(
         title: card.title,
         url: buildNodeUrl(node),
         kind: card.kind,
-        description: card.description,
+        description: resourceDescription(node),
       });
     } catch {
       /* Deleted weak references or unavailable translations are not public resources. */

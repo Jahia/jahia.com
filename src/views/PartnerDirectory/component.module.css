@@ -10,111 +10,6 @@
   border-radius: 0;
 }
 
-.solutionIntroduction {
-  max-width: 58rem;
-  padding: clamp(1.5rem, 4vw, 3.5rem) 1rem;
-  margin-inline: auto;
-  font-size: clamp(1.125rem, 2vw, 1.5rem);
-  line-height: 1.6;
-  color: #33485a;
-  text-align: center;
-}
-
-.solutionIntroduction p {
-  margin: 0;
-}
-
-.solutionIntroduction strong {
-  color: #001932;
-}
-
-.regionShortcuts {
-  padding: clamp(1.5rem, 4vw, 3rem);
-  margin-bottom: clamp(2rem, 5vw, 4rem);
-  background: #f4f7f9;
-  border-radius: 0;
-}
-
-.regionHeader,
-.catalogHeader {
-  max-width: 52rem;
-  margin: 0 auto 1.75rem;
-  text-align: center;
-}
-
-.eyebrow {
-  font-family: monospace;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--jahia-a11y-blue);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-}
-
-.sectionTitle {
-  margin: 0.5rem 0;
-  color: #001932;
-}
-
-.sectionLead {
-  margin: 0;
-  color: #5a6b7a;
-}
-
-.regionGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-}
-
-.regionButton {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  align-items: center;
-  min-height: 10rem;
-  padding: 1.5rem;
-  font: inherit;
-  color: #33485a;
-  cursor: pointer;
-  background: #fff;
-  border: 1px solid #dae0e7;
-  border-radius: 0;
-  transition:
-    border-color var(--jahia-timing),
-    box-shadow var(--jahia-timing),
-    transform var(--jahia-motion-timing);
-}
-
-.regionButton:hover,
-.regionButton:focus-visible,
-.regionButton[aria-pressed="true"] {
-  border-color: var(--jahia-a11y-blue);
-  box-shadow: 0 0.625rem 1.75rem rgb(0 25 50 / 8%);
-  transform: translateY(-0.125rem);
-}
-
-.regionName {
-  font-size: 1.25rem;
-  color: #001932;
-}
-
-.regionAction {
-  display: inline-flex;
-  gap: 0.35rem;
-  align-items: center;
-  margin-top: auto;
-  font-family: monospace;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--jahia-a11y-blue);
-  text-transform: uppercase;
-}
-
-.catalogHeader {
-  margin-bottom: 1.25rem;
-}
-
 .typeFilters {
   display: flex;
   flex-wrap: wrap;
@@ -454,10 +349,6 @@
 }
 
 @media (width <= 48rem) {
-  .regionGrid {
-    grid-template-columns: 1fr;
-  }
-
   .grid {
     grid-template-columns: 1fr;
   }

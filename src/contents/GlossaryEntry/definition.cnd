@@ -7,8 +7,9 @@
  - exampleTitle (string) i18n
  - example (string, richtext) i18n
  - faq (string, richtext) i18n
- // Structured inline FAQ per language; historical rich text remains compatible.
+ // Structured inline FAQ per language; retain the historical references for upgrades.
  - faqData (string) i18n
+ - faqItems (weakreference, picker) i18n multiple < jahiacom:glossaryQuestion
  - faqView (string, choicelist[resourceBundle]) = 'cards' < 'cards', 'classic'
  - comparisonTitle (string) i18n
  - comparison (string, richtext) i18n

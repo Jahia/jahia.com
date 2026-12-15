@@ -12,7 +12,10 @@
           "fields": [
             {
               "name": "entriesFolder",
-              "rank": 4
+              "rank": 4,
+              "declaringNodeType": "jahiacom:glossary",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.glossary.entriesFolder.label",
+              "descriptionKey": "jahiacom:jahiacom.editor.jahiacom.glossary.entriesFolder.help"
             }
           ],
           "descriptionKey": "jahiacom:jahiacom_glossary.form.listingHelp"
@@ -22,30 +25,48 @@
           "labelKey": "jahiacom:jahiacom_glossary.form.search",
           "descriptionKey": "jahiacom:jahiacom_glossary.form.searchHelp",
           "rank": 2,
-          "fields": [
-            {
-              "name": "searchLabel",
-              "rank": 1
-            },
-            {
-              "name": "searchPlaceholder",
-              "rank": 2
-            },
-            {
-              "name": "searchHelp",
-              "rank": 3
-            }
-          ]
+          "fields": []
         },
         {
           "name": "glossary-alphabet",
           "labelKey": "jahiacom:jahiacom_glossary.form.alphabet",
           "rank": 3,
+          "fields": []
+        }
+      ]
+    },
+    {
+      "name": "jahiacom-settings",
+      "labelKey": "jahiacom:jahiacom.editor.settings",
+      "requiredPermission": "viewContentTab",
+      "rank": 1.5,
+      "expanded": false,
+      "fieldSets": [
+        {
+          "name": "jahiacom-settings-glossaryDisplay",
+          "labelKey": "jahiacom:jahiacom.editor.group.glossaryDisplay",
+          "rank": 1,
           "fields": [
             {
-              "name": "showUnusedLetters",
+              "name": "searchLabel",
               "rank": 1,
-              "descriptionKey": "jahiacom:jahiacom_glossary.showUnusedLetters.ui.tooltip"
+              "declaringNodeType": "jahiacom:glossary"
+            },
+            {
+              "name": "searchPlaceholder",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:glossary"
+            },
+            {
+              "name": "searchHelp",
+              "rank": 3,
+              "declaringNodeType": "jahiacom:glossary"
+            },
+            {
+              "name": "showUnusedLetters",
+              "rank": 4,
+              "descriptionKey": "jahiacom:jahiacom_glossary.showUnusedLetters.ui.tooltip",
+              "declaringNodeType": "jahiacom:glossary"
             }
           ]
         }

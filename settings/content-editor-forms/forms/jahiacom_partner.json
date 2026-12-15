@@ -26,12 +26,17 @@
             {
               "name": "shortDescription",
               "selectorType": "TextArea",
-              "rank": 4
+              "rank": 4,
+              "declaringNodeType": "jahiacom:partner",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.partner.shortDescription.label",
+              "descriptionKey": "jahiacom:jahiacom.editor.jahiacom.partner.shortDescription.help"
             },
             {
               "name": "heroSubtitle",
               "selectorType": "TextArea",
-              "rank": 5
+              "rank": 5,
+              "declaringNodeType": "jahiacom:partner",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.partner.heroSubtitle.label"
             }
           ]
         },
@@ -44,7 +49,10 @@
               "name": "partnerClassification",
               "mandatory": true,
               "rank": 1,
-              "selectorType": "UpgradeChoicelist"
+              "selectorType": "UpgradeChoicelist",
+              "declaringNodeType": "jahiacom:partner",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.partner.partnerClassification.label",
+              "descriptionKey": "jahiacom:jahiacom.editor.jahiacom.partner.partnerClassification.help"
             },
             {
               "name": "partnerSince",
@@ -57,7 +65,10 @@
             },
             {
               "name": "tags",
-              "rank": 7
+              "rank": 7,
+              "declaringNodeType": "jahiacom:partner",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.partner.tags.label",
+              "descriptionKey": "jahiacom:jahiacom.editor.jahiacom.partner.tags.help"
             }
           ]
         },
@@ -67,17 +78,11 @@
           "rank": 3,
           "fields": [
             {
-              "name": "aboutTitle",
-              "rank": 1
-            },
-            {
               "name": "description",
               "rank": 2,
-              "selectorType": "EditorialRichText"
-            },
-            {
-              "name": "expertiseTitle",
-              "rank": 3
+              "selectorType": "EditorialRichText",
+              "declaringNodeType": "jahiacom:partner",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.partner.description.label"
             },
             {
               "name": "expertiseBody",
@@ -91,26 +96,7 @@
           "name": "partner-jahia-partnership",
           "labelKey": "jahiacom:jahiacom_partner.form.partnership",
           "rank": 4,
-          "fields": [
-            {
-              "name": "partnership",
-              "rank": 1,
-              "selectorType": "EditorialRichText"
-            },
-            {
-              "name": "partnershipImage",
-              "rank": 2
-            },
-            {
-              "name": "certifiedConsultants",
-              "rank": 3
-            },
-            {
-              "name": "scope",
-              "selectorType": "TextArea",
-              "rank": 4
-            }
-          ]
+          "fields": []
         },
         {
           "name": "partner-quote",
@@ -133,6 +119,61 @@
             {
               "name": "website",
               "rank": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "jahiacom-settings",
+      "labelKey": "jahiacom:jahiacom.editor.settings",
+      "requiredPermission": "viewContentTab",
+      "rank": 1.5,
+      "expanded": false,
+      "fieldSets": [
+        {
+          "name": "jahiacom-settings-partnerTitles",
+          "labelKey": "jahiacom:jahiacom.editor.group.partnerTitles",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "aboutTitle",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:partner"
+            },
+            {
+              "name": "expertiseTitle",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:partner"
+            }
+          ]
+        },
+        {
+          "name": "jahiacom-settings-partnerPartnership",
+          "labelKey": "jahiacom:jahiacom.editor.group.partnerPartnership",
+          "rank": 2,
+          "fields": [
+            {
+              "name": "partnership",
+              "rank": 1,
+              "selectorType": "EditorialRichText",
+              "declaringNodeType": "jahiacom:partner"
+            },
+            {
+              "name": "partnershipImage",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:partner"
+            },
+            {
+              "name": "certifiedConsultants",
+              "rank": 3,
+              "declaringNodeType": "jahiacom:partner"
+            },
+            {
+              "name": "scope",
+              "selectorType": "TextArea",
+              "rank": 4,
+              "declaringNodeType": "jahiacom:partner"
             }
           ]
         }

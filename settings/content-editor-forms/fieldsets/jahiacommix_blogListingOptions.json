@@ -18,5 +18,6 @@
       "name": "blogFilterThemes",
       "hide": true
     }
-  ]
+  ],
+  "labelKey": "jahiacom:jahiacom.form.group.blog"
 }

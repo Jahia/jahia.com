@@ -6,6 +6,7 @@ import { Image } from "../../../components/Image.jsx";
 import { Layout } from "../../../templates/Layout.jsx";
 import { ResourceCarousel } from "../../../views/ResourceCarousel/default.server.jsx";
 import BlogDate, { getBlogDate } from "./BlogDate.jsx";
+import { blogHeadingText, sanitizeBlogHtml } from "./blogHtml.js";
 
 const hasEditableResourceCarousel = (blogEntry: JCRNodeWrapper) => {
   if (!blogEntry.hasNode("resourceCarousel")) return false;
@@ -42,7 +43,7 @@ const createToc = (text: string) => {
           .replace(/[\u0300-\u036f]/g, "")
           .replace(/[^a-z0-9]+/g, "-")
           .replace(/^-+|-+$/g, "");
-      headings.push({ id, label });
+      headings.push({ id, label: blogHeadingText(label) });
       if (attrs.includes("id=")) return match;
       return `<h2${attrs} id="${id}">${label}</h2>`;
     }),
@@ -121,11 +122,7 @@ jahiaComponent(
               <ul>
                 {headings.map((heading) => (
                   <li key={heading.id}>
-                    <a
-                      href={`#${heading.id}`}
-                      // Not sure about this, but old posts have accents encoded as HTML entities
-                      dangerouslySetInnerHTML={{ __html: heading.label }}
-                    />
+                    <a href={`#${heading.id}`}>{heading.label}</a>
                   </li>
                 ))}
               </ul>
@@ -133,7 +130,13 @@ jahiaComponent(
           </div>
         )}
 
-        {body && <div className="_richtext" dangerouslySetInnerHTML={{ __html: body }} />}
+        {body && (
+          <div
+            className="_richtext"
+            data-blog-html=""
+            dangerouslySetInnerHTML={{ __html: sanitizeBlogHtml(body) }}
+          />
+        )}
 
         {author && (
           <footer id="blog-author-bio" tabIndex={-1} style={{ containerType: "inline-size" }}>

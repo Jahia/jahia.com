@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   load,
   save,
@@ -15,6 +16,76 @@ import {
   navigationColumnRows,
   assignedColumn,
 } from "../javascript/navigation/structure.js";
+
+test("Extensions is the only editor for Navbar settings", () => {
+  const fieldset = (name) =>
+    JSON.parse(
+      readFileSync(
+        new URL(
+          "../settings/content-editor-forms/fieldsets/jahiacommix_" + name + ".json",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    );
+  const movedFields = {
+    homeNavbarButtons: [
+      "secondaryCTALink",
+      "secondaryCTALabel",
+      "secondaryCTAStyle",
+      "secondaryCTAPlacement",
+      "primaryCTALink",
+      "primaryCTALabel",
+      "primaryCTAStyle",
+      "primaryCTAPlacement",
+      "navbarCTAOrder",
+    ],
+    homeUtilityNavigation: [
+      "utilityItemsData",
+      "utilityNavigationLinks",
+      "utilitySearchVisible",
+      "utilitySearchLabel",
+      "utilityLanguagesVisible",
+      "utilityLanguagesLabel",
+      "utilityRssVisible",
+      "utilityRssLabel",
+      "utilityRssUrl",
+      "utilityRssImage",
+      "utilityLinksPosition",
+      "utilitySearchPosition",
+      "utilityLanguagesPosition",
+      "utilityRssPosition",
+    ],
+    menuCTAs: [
+      "primaryCTALink",
+      "primaryCTALabel",
+      "secondaryCTALink",
+      "secondaryCTALabel",
+      "utilityNavigationLinks",
+    ],
+    navigationItem: ["navLabel", "navDescription", "navIconImage", "navUtilityLabel", "navIcon"],
+  };
+  for (const [name, fields] of Object.entries(movedFields)) {
+    const definition = fieldset(name);
+    assert.equal(definition.hide, true, name);
+    for (const field of fields) {
+      assert.equal(definition.fields.find((entry) => entry.name === field)?.hide, true, field);
+    }
+  }
+  for (const name of [
+    "automaticNavigationSettings",
+    "automaticNavigationItem",
+    "navigationPanel",
+  ]) {
+    const definition = fieldset(name);
+    assert.ok(definition.fields.length > 0);
+    assert.ok(
+      definition.fields.every((field) => field.hide && !field.selectorType),
+      name,
+    );
+  }
+  assert.equal(fieldset("navigationPanel").hide, true);
+});
 
 test("column editing keeps source branches and ancestry whole without changing source order", () => {
   const node = (id, children = []) => ({ id, children });

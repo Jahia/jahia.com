@@ -131,10 +131,8 @@ test("partner form offers one sort control and removes only its generic ordering
   assert.equal(form.nodeType, "jahiacom:partnerList");
   assert.equal(form.sections.find((s) => s.name === "listOrdering").hide, true);
   const fields = form.sections.flatMap((s) => s.fieldSets || []).flatMap((f) => f.fields || []);
-  assert.deepEqual(
-    fields.map((f) => f.name),
-    ["partnerSort"],
-  );
+  assert.equal(fields.filter((field) => field.name === "partnerSort").length, 1);
+  assert.ok(fields.some((field) => field.name === "directoryMode"));
   const cnd = readFileSync(
     new URL("../src/views/PartnerDirectory/definition.cnd", import.meta.url),
     "utf8",
@@ -147,7 +145,7 @@ test("partner form offers one sort control and removes only its generic ordering
 
 test("old lists display their effective default without projecting over a saved choice", () => {
   const source = readFileSync(
-    new URL("../javascript/apps/partner-editors-2.4.1-navbar.js", import.meta.url),
+    new URL("../javascript/apps/content-editor-v2.js", import.meta.url),
     "utf8",
   );
   const start = source.indexOf("function upgradeValues(");

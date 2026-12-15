@@ -18,9 +18,12 @@ export async function graphql(query, variables = {}) {
   return result.data;
 }
 
-const names = ["jcr:title", "navLabel"];
+const names = ["jcr:title", "navLabel"],
+  nativeNames = ["jcr:primaryType", "navLandingPage", "navDiscoverPage"];
 const fields =
-  "uuid name path fr:properties(names:" +
+  "uuid name path properties(names:" +
+  JSON.stringify(nativeNames) +
+  "){name value} fr:properties(names:" +
   JSON.stringify(names) +
   ',language:"fr"){name value} en:properties(names:' +
   JSON.stringify(names) +
@@ -50,7 +53,7 @@ export async function load(site, request = graphql) {
   ];
   if (rawItems.length > 2000) throw Error("Too many breadcrumb pages");
   const items = rawItems
-    .map((n) => ({ ...n, fr: props(n.fr), en: props(n.en) }))
+    .map((n) => ({ ...n, native: props(n.properties), fr: props(n.fr), en: props(n.en) }))
     .sort((a, b) => a.path.localeCompare(b.path));
   const roots = data.jcr.home.children.nodes
     .map((n) => n.uuid)

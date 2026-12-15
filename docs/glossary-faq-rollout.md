@@ -1,6 +1,6 @@
 # Glossary FAQ rollout
 
-The package adds `faqData` (translated string) without changing `faq`. The entry editor exposes Question / Answer rows with native RichText and reorder controls. Existing `faq` remains readable as a fallback but is hidden in the form. Rendering and metadata share the same selection; the generic Accordion schema wrapper is not used on glossary entries, so there is only one generated FAQPage.
+The entry editor exposes `faqData` as Question / Answer rows with native RichText and reorder controls. The historical fields `faq` (RichText) and `faqItems` (question references) stay visible and editable, even when the current translation is empty. Rendering and metadata share the same selection and fall back to historical content when needed. Each entry with FAQ content generates a single FAQPage schema.
 
 ## Migration
 

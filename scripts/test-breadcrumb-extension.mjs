@@ -1,5 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+import ts from "typescript";
 import { breadcrumbItems } from "../src/templates/breadcrumbModel.ts";
 import { defaults, decode } from "../javascript/breadcrumb/model.js";
 function fixture() {
@@ -38,6 +41,69 @@ function fixture() {
   };
   return { nodes, make, home, options };
 }
+
+test("the Blog index query runs only for articles and authors without an available directory", () => {
+  const { make, home } = fixture();
+  const blog = make("blog", home);
+  const directory = make("authors", blog);
+  const author = make("author", home, "jahiacom:blogAuthor");
+  const session = {};
+  author.getSession = () => session;
+  const article = make("article", home, "jahiacom:blogEntry");
+  article.getSession = () => session;
+  const product = make("product", home);
+  const file = readFileSync(new URL("../src/templates/Breadcrumb.tsx", import.meta.url), "utf8");
+  const source = ts.transpileModule(file, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
+  }).outputText;
+  const exports = {};
+  const locale = { getLanguage: () => "fr" };
+  const renderContext = { getSite: () => ({ getHome: () => home }) };
+  let mainNode;
+  let authorIndex = directory;
+  let resolvedIndex;
+  const queries = [];
+  const imports = {
+    "@jahia/javascript-modules-library": {
+      getNodesByJCRQuery: (nativeSession, query) => {
+        assert.equal(nativeSession, session);
+        queries.push(query);
+        return [blog];
+      },
+      server: { render: { addCacheDependency() {} } },
+      // eslint-disable-next-line @eslint-react/no-unnecessary-use-prefix -- Match the library hook in this mock.
+      useServerContext: () => ({
+        mainNode,
+        renderContext,
+        currentResource: { getLocale: () => locale },
+      }),
+    },
+    // eslint-disable-next-line @eslint-react/no-unnecessary-use-prefix -- Match the library hook in this mock.
+    "react-i18next": { useTranslation: () => ({ t: (key) => key }) },
+    "../views/Authors/folder.server.js": { authorDirectoryPage: () => authorIndex },
+    "./breadcrumbModel.js": {
+      readBreadcrumbSettings: () => ({}),
+      breadcrumbItems: (_node, _home, { index }) => {
+        resolvedIndex = index;
+        return [];
+      },
+    },
+  };
+  runInNewContext(source, { exports, require: (name) => imports[name] || {} });
+  const render = (node, pageType) => {
+    mainNode = node;
+    exports.default({ title: node.getName(), pageType });
+    return resolvedIndex;
+  };
+  assert.equal(render(product, "product"), undefined);
+  assert.equal(render(author), directory);
+  assert.equal(queries.length, 0);
+  assert.equal(render(article, "blog_post"), blog);
+  authorIndex = undefined;
+  assert.equal(render(author), blog);
+  assert.equal(queries.length, 2);
+  for (const query of queries) assert.match(query, /AND NAME\(\) = 'blog'/);
+});
 test("links section mothers, skips structural groups and preserves physical page parents", () => {
   const f = fixture(),
     product = f.make("product", f.home, "jnt:navMenuText"),

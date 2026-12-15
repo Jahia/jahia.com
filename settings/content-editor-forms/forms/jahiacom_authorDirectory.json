@@ -1,0 +1,95 @@
+{
+  "nodeType": "jahiacom:authorDirectory",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "jahiacom-form-introduction",
+          "labelKey": "jahiacom:jahiacom.form.group.introduction",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "jcr:title",
+              "rank": 1,
+              "declaringNodeType": "mix:title"
+            },
+            {
+              "name": "ce:systemName",
+              "rank": 2
+            },
+            {
+              "name": "subtitle",
+              "rank": 3,
+              "declaringNodeType": "jahiacom:authorDirectory"
+            }
+          ]
+        },
+        {
+          "name": "jahiacom-form-sources",
+          "labelKey": "jahiacom:jahiacom.form.group.sources",
+          "rank": 2,
+          "fields": [
+            {
+              "name": "authors",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:authorDirectory",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.authorDirectory.authors.label"
+            },
+            {
+              "name": "sourceFolder",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:authorDirectory",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.authorDirectory.sourceFolder.label"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "jahiacom-settings",
+      "labelKey": "jahiacom:jahiacom.editor.settings",
+      "requiredPermission": "viewContentTab",
+      "rank": 1.5,
+      "expanded": false,
+      "fieldSets": [
+        {
+          "name": "jahiacom-settings-display",
+          "labelKey": "jahiacom:jahiacom.form.group.display",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "presentation",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:authorDirectory"
+            },
+            {
+              "name": "showProfileChevron",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:authorDirectory",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.authorDirectory.showProfileChevron.label"
+            }
+          ]
+        },
+        {
+          "name": "jahiacom-settings-appearance",
+          "labelKey": "jahiacom:jahiacom.form.group.appearance",
+          "rank": 2,
+          "fields": [
+            {
+              "name": "theme",
+              "declaringNodeType": "jahiacommix:container",
+              "rank": 1
+            },
+            {
+              "name": "background",
+              "declaringNodeType": "jahiacommix:container",
+              "rank": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

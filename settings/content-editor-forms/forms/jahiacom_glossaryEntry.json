@@ -30,11 +30,6 @@
               "name": "aliases",
               "rank": 4,
               "descriptionKey": "jahiacom:jahiacom_glossaryEntry.form.aliasesHelp"
-            },
-            {
-              "name": "indexLabel",
-              "rank": 5,
-              "descriptionKey": "jahiacom:jahiacom_glossaryEntry.form.indexLabelHelp"
             }
           ],
           "descriptionKey": "jahiacom:jahiacom_glossaryEntry.form.termHelp"
@@ -52,8 +47,10 @@
             {
               "name": "body",
               "rank": 2,
-              "descriptionKey": "jahiacom:jahiacom_glossaryEntry.form.bodyHelp",
-              "selectorType": "EditorialRichText"
+              "descriptionKey": "jahiacom:jahiacom.editor.jahiacom.glossaryEntry.body.help",
+              "selectorType": "EditorialRichText",
+              "declaringNodeType": "jahiacom:glossaryEntry",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.glossaryEntry.body.label"
             },
             {
               "name": "comparisonTitle",
@@ -93,8 +90,19 @@
               "descriptionKey": "jahiacom:jahiacom_glossaryEntry.form.faqDataHelp"
             },
             {
-              "name": "faqView",
+              "name": "faqItems",
               "rank": 2,
+              "descriptionKey": "jahiacom:jahiacom_glossaryEntry.form.faqItemsHelp"
+            },
+            {
+              "name": "faq",
+              "rank": 3,
+              "descriptionKey": "jahiacom:jahiacom_glossaryEntry.form.legacyFaqHelp"
+            },
+            {
+              "name": "faqView",
+              "rank": 4,
+              "selectorType": "GlossaryExistingFields",
               "descriptionKey": "jahiacom:jahiacom_glossaryEntry.form.faqViewHelp"
             }
           ]
@@ -105,28 +113,11 @@
           "rank": 4,
           "fields": [
             {
-              "name": "autoTermLinks",
-              "rank": 1,
-              "descriptionKey": "jahiacom:jahiacom_glossaryEntry.form.autoTermLinksHelp"
-            },
-            {
               "name": "resources",
               "rank": 2,
-              "descriptionKey": "jahiacom:jahiacom_glossaryEntry.form.resourcesHelp"
-            }
-          ],
-          "descriptionKey": "jahiacom:jahiacom_glossaryEntry.form.furtherHelp"
-        },
-        {
-          "name": "glossary-editorial",
-          "labelKey": "jahiacom:jahiacom_glossaryEntry.form.editorial",
-          "rank": 5,
-          "descriptionKey": "jahiacom:jahiacom_glossaryEntry.form.editorialHelp",
-          "fields": [
-            {
-              "name": "editorialDate",
-              "rank": 1,
-              "descriptionKey": "jahiacom:jahiacom_glossaryEntry.form.editorialDateHelp"
+              "descriptionKey": "jahiacom:jahiacom.editor.jahiacom.glossaryEntry.resources.help",
+              "declaringNodeType": "jahiacom:glossaryEntry",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.glossaryEntry.resources.label"
             }
           ]
         },
@@ -137,6 +128,59 @@
         {
           "name": "jmix:externalLink",
           "hide": true
+        }
+      ]
+    },
+    {
+      "name": "jahiacom-settings",
+      "labelKey": "jahiacom:jahiacom.editor.settings",
+      "requiredPermission": "viewContentTab",
+      "rank": 1.5,
+      "expanded": false,
+      "fieldSets": [
+        {
+          "name": "jahiacom-settings-index",
+          "labelKey": "jahiacom:jahiacom.form.group.index",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "indexLabel",
+              "rank": 1,
+              "descriptionKey": "jahiacom:jahiacom_glossaryEntry.form.indexLabelHelp",
+              "declaringNodeType": "jahiacom:glossaryEntry"
+            },
+            {
+              "name": "indexPage",
+              "rank": 2,
+              "descriptionKey": "jahiacom:jahiacom_glossaryEntry.form.indexPageHelp",
+              "declaringNodeType": "jahiacom:glossaryEntry"
+            },
+            {
+              "name": "mergedInto",
+              "rank": 3,
+              "descriptionKey": "jahiacom:jahiacom_glossaryEntry.form.mergedIntoHelp",
+              "declaringNodeType": "jahiacom:glossaryEntry"
+            }
+          ]
+        },
+        {
+          "name": "jahiacom-settings-editorial",
+          "labelKey": "jahiacom:jahiacom.form.group.editorial",
+          "rank": 2,
+          "fields": [
+            {
+              "name": "editorialDate",
+              "rank": 1,
+              "descriptionKey": "jahiacom:jahiacom_glossaryEntry.form.editorialDateHelp",
+              "declaringNodeType": "jahiacom:glossaryEntry"
+            },
+            {
+              "name": "autoTermLinks",
+              "rank": 2,
+              "descriptionKey": "jahiacom:jahiacom_glossaryEntry.form.autoTermLinksHelp",
+              "declaringNodeType": "jahiacom:glossaryEntry"
+            }
+          ]
         }
       ]
     }

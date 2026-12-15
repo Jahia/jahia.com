@@ -1,0 +1,36 @@
+{
+  "nodeType": "jahiacom:glossaryQuestion",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "glossary-question",
+          "labelKey": "jahiacom:jahiacom_glossaryQuestion",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "jcr:title",
+              "declaringNodeType": "mix:title",
+              "rank": 1,
+              "mandatory": true
+            },
+            {
+              "name": "answer",
+              "selectorType": "EditorialRichText",
+              "rank": 2,
+              "descriptionKey": "jahiacom:jahiacom_glossaryQuestion.answer.ui.tooltip",
+              "declaringNodeType": "jahiacom:glossaryQuestion",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.glossaryQuestion.answer.label"
+            },
+            {
+              "name": "ce:systemName",
+              "rank": 3
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

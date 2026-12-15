@@ -1,0 +1,21 @@
+{
+  "nodeType": "jnt:bigText",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "<main>",
+          "fields": [
+            {
+              "name": "text",
+              "declaringNodeType": "jnt:bigText",
+              "labelKey": "jahiacom:jahiacom.editor.jnt.bigText.text.label"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

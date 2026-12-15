@@ -6,15 +6,17 @@ import {
   buildModuleFileUrl,
   buildNodeUrl,
   getChildNodes,
+  getNodesByJCRQuery,
   getSiteLocales,
   Island,
   server,
-  useJCRQuery,
   useServerContext,
 } from "@jahia/javascript-modules-library";
 import type { JCRNodeWrapper } from "org.jahia.services.content";
 import type { JCRSiteNode } from "org.jahia.services.content.decorator";
 import jahia from "../../static/logos/jahia.svg?no-inline";
+import frenchFlag from "../../static/icons/navigation/languages/fr.svg?no-inline";
+import englishFlag from "../../static/icons/navigation/languages/en-uk-us.svg?no-inline";
 import NavBarClient from "./NavBar.client.jsx";
 import type {
   Entry,
@@ -30,6 +32,7 @@ import type {
 } from "./NavBar.types.js";
 import { navigationUrl } from "./navigationUrl.js";
 import { referenceLink } from "./referenceLink.js";
+import { isDirectAccessLanding } from "./directAccessLanding.js";
 import { useTranslation } from "react-i18next";
 import { automaticNavigation } from "./automaticNavigation.js";
 import { safeSettings } from "../../javascript/navigation/model.js";
@@ -64,7 +67,6 @@ const itemLabel = (node: JCRNodeWrapper) =>
   text(node, "navLabel")?.trim() || node.getDisplayableName().trim();
 
 const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
-const emptySearchTerm = "jahia_no_search_requested_92f4c7";
 
 const searchTerms = (value: string) => {
   const normalized = [...value.normalize("NFKC")]
@@ -243,7 +245,6 @@ export default function NavBar({
     const landing = landingDisabled
       ? undefined
       : panelLink(node, "navLandingPage", node.getDisplayableName());
-
     const featureLink = panelLink(node, "navFeatureLink", text(node, "navFeatureLabel"));
     const columns = (["One", "Two"] as const).flatMap((column) => {
       const property = `navColumn${column}Links` as const;
@@ -513,25 +514,42 @@ export default function NavBar({
       : [],
   );
 
+  const cacheLanding = (node: JCRNodeWrapper) =>
+    server.render.addCacheDependency({ path: node.getPath() }, renderContext);
   const langs = Object.entries(getSiteLocales())
+    .filter(() => !isDirectAccessLanding(current, cacheLanding))
     .filter(([language, locale]) => current.hasI18N(locale) && !invalidLanguages.has(language))
     .map(([language, locale]) => ({
       language,
       name: capitalize(locale.getDisplayLanguage(locale)),
       href: buildNodeUrl(current, { language }),
+      flag:
+        language === "fr"
+          ? buildModuleFileUrl(frenchFlag)
+          : language === "en"
+            ? buildModuleFileUrl(englishFlag)
+            : undefined,
     }));
   const rawSearch = renderContext.getRequest().getParameter("search") || "";
   const requestedSearch = rawSearch.trim().length > 0;
   const parsedSearch = searchTerms(rawSearch);
-  const fullText = parsedSearch.valid ? parsedSearch.terms.join(" ") : emptySearchTerm;
-  const searchNodes = useJCRQuery({
-    query: `
+  const searchNodes: JCRNodeWrapper[] = [];
+  if (parsedSearch.valid) {
+    const session = renderContext.getMainResource().getNode().getSession();
+    const query = `
       SELECT * FROM [jmix:mainResource] AS result
-      WHERE ISDESCENDANTNODE(result, ${JSON.stringify(site.getPath())})
-      AND CONTAINS(result.*, '${fullText}')
+      WHERE ISDESCENDANTNODE(result, '${site.getPath().replaceAll("'", "''")}')
+      AND CONTAINS(result.*, '${parsedSearch.terms.join(" ")}')
       ORDER BY SCORE(result) DESC
-    `,
-  });
+    `;
+    const pageSize = 20;
+    // Fetch another page only when a direct-access landing was rejected.
+    for (let offset = 0; searchNodes.length < pageSize; offset += pageSize) {
+      const batch = getNodesByJCRQuery(session, query, pageSize, offset);
+      searchNodes.push(...batch.filter((node) => !isDirectAccessLanding(node, cacheLanding)));
+      if (batch.length < pageSize) break;
+    }
+  }
   const searchResults = searchNodes.slice(0, 20).map((node) => {
     server.render.addCacheDependency({ path: node.getPath() }, renderContext);
     return {
@@ -646,7 +664,6 @@ export default function NavBar({
           langs,
           language,
           search,
-
           logo,
         }}
       ></Island>

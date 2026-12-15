@@ -7,13 +7,26 @@
       "fieldSets": [
         {
           "name": "jahiacom:footerLink",
-          "fields": [{ "name": "jcr:title", "mandatory": true }]
+          "fields": [
+            {
+              "name": "jcr:title",
+              "mandatory": true,
+              "declaringNodeType": "mix:title",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.footerLink.jcr_title.label"
+            }
+          ]
         },
         {
           "name": "jahiacommix:cta",
           "fields": [
-            { "name": "ctaLabel", "hide": true },
-            { "name": "ctaVariant", "hide": true }
+            {
+              "name": "ctaLabel",
+              "hide": true
+            },
+            {
+              "name": "ctaVariant",
+              "hide": true
+            }
           ]
         }
       ]

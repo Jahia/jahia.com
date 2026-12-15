@@ -131,16 +131,17 @@
   max-width: 820px;
   margin-inline: auto;
   text-align: start;
+}
 
-  h2::after {
-    display: block;
-    width: 56px;
-    height: 4px;
-    margin-top: 12px;
-    content: "";
-    background: var(--jahia-blue);
-    border-radius: 2px;
-  }
+.container:has(> .wrapper > .grid [data-faq-cards]) > .header h2::after,
+:global(section[aria-labelledby="faq"]:has(> [data-faq-cards]) > h2)::after {
+  display: block;
+  width: 56px;
+  height: 4px;
+  margin-top: 12px;
+  content: "";
+  background: var(--jahia-blue);
+  border-radius: 2px;
 }
 
 /* Align optional author figures with the existing authors introduction. */

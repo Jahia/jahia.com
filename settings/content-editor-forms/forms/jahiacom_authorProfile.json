@@ -1,0 +1,55 @@
+{
+  "nodeType": "jahiacom:authorProfile",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "jahiacom-form-identity",
+          "labelKey": "jahiacom:jahiacom.form.group.identity",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "author",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:authorProfile"
+            },
+            {
+              "name": "biographyTitle",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:authorProfile",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.authorProfile.biographyTitle.label"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "jahiacom-settings",
+      "labelKey": "jahiacom:jahiacom.editor.settings",
+      "requiredPermission": "viewContentTab",
+      "rank": 1.5,
+      "expanded": false,
+      "fieldSets": [
+        {
+          "name": "jahiacom-settings-appearance",
+          "labelKey": "jahiacom:jahiacom.form.group.appearance",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "theme",
+              "declaringNodeType": "jahiacommix:container",
+              "rank": 1
+            },
+            {
+              "name": "background",
+              "declaringNodeType": "jahiacommix:container",
+              "rank": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

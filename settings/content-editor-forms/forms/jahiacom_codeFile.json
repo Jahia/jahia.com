@@ -1,0 +1,21 @@
+{
+  "nodeType": "jahiacom:codeFile",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "<main>",
+          "fields": [
+            {
+              "name": "contents",
+              "declaringNodeType": "jahiacom:codeFile",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.codeFile.contents.label"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

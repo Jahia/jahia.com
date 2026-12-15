@@ -1,0 +1,21 @@
+{
+  "nodeType": "jahiacom:footerLinkList",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "<main>",
+          "fields": [
+            {
+              "name": "layout",
+              "declaringNodeType": "jahiacom:footerLinkList",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.footerLinkList.layout.label"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

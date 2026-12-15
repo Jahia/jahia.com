@@ -1,0 +1,17 @@
+// New optional component; existing pages and navigation keep their stored definitions.
+[jahiacom:summaryButton] > jnt:content, mix:title, jahiacommix:component, jahiacommix:rootComponent, jmix:editorialContent
+ - placement (string, choicelist[resourceBundle]) = 'content' < 'content', 'navbar'
+ - presentation (string, choicelist[resourceBundle]) = '4' < '1', '2', '3', '4', '5'
+ - variation (string, choicelist[resourceBundle]) = 'A' < 'A', 'B'
+ - buttonLabel (string) i18n
+ - initialMode (string, choicelist[resourceBundle]) = 'brief' < 'brief', 'detailed'
+ - showDetailed (boolean) = true
+ - showCopy (boolean) = true
+ - showSources (boolean) = true
+ - briefItems (long) = 3 < '[2,5]'
+ - detailedItems (long) = 8 < '[3,12]'
+ - enabled (boolean) = true
+
+// Legacy shared area retained for compatibility; the dedicated module owns the new site settings.
+[jahiacom:summaryArea] > jnt:content, jmix:list, jmix:hiddenType orderable
+ + * (jahiacom:summaryButton)

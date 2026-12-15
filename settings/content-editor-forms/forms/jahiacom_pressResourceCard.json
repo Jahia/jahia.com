@@ -1,0 +1,104 @@
+{
+  "nodeType": "jahiacom:pressResourceCard",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "jahiacom-form-text",
+          "labelKey": "jahiacom:jahiacom.form.group.text",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "jcr:title",
+              "rank": 1,
+              "declaringNodeType": "mix:title"
+            },
+            {
+              "name": "ce:systemName",
+              "rank": 2
+            },
+            {
+              "name": "description",
+              "rank": 3,
+              "declaringNodeType": "jahiacom:pressResourceCard"
+            },
+            {
+              "name": "formatLabel",
+              "rank": 4,
+              "declaringNodeType": "jahiacom:pressResourceCard"
+            }
+          ]
+        },
+        {
+          "name": "jahiacom-form-media",
+          "labelKey": "jahiacom:jahiacom.form.group.media",
+          "rank": 2,
+          "fields": [
+            {
+              "name": "image",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:pressResourceCard"
+            },
+            {
+              "name": "visualLabel",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:pressResourceCard"
+            }
+          ]
+        },
+        {
+          "name": "jahiacom-form-action",
+          "labelKey": "jahiacom:jahiacom.form.group.action",
+          "rank": 3,
+          "fields": [
+            {
+              "name": "document",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:pressResourceCard"
+            },
+            {
+              "name": "isDownload",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:pressResourceCard",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.pressResourceCard.isDownload.label"
+            },
+            {
+              "name": "copyText",
+              "rank": 3,
+              "declaringNodeType": "jahiacom:pressResourceCard"
+            },
+            {
+              "name": "copyLabel",
+              "rank": 4,
+              "declaringNodeType": "jahiacom:pressResourceCard",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.pressResourceCard.copyLabel.label"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "jahiacom-settings",
+      "labelKey": "jahiacom:jahiacom.editor.settings",
+      "requiredPermission": "viewContentTab",
+      "rank": 1.5,
+      "expanded": false,
+      "fieldSets": [
+        {
+          "name": "jahiacom-settings-appearance",
+          "labelKey": "jahiacom:jahiacom.form.group.appearance",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "glassSurface",
+              "declaringNodeType": "jahiacommix:glassSurface",
+              "rank": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

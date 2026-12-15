@@ -1,7 +1,7 @@
 import {
   Island,
   jahiaComponent,
-  useJCRQuery,
+  server,
   useServerContext,
 } from "@jahia/javascript-modules-library";
 import type { JCRNodeWrapper } from "org.jahia.services.content";
@@ -11,6 +11,7 @@ import { Image } from "../../components/Image.jsx";
 import { MixinCTA } from "../../mixins/CTA/server.jsx";
 import Carousel from "./Carousel.client.jsx";
 import { RESOURCE_MODEL } from "./contentModel.js";
+import { resourceCandidates, topicalResourceCandidates } from "./candidates.server.js";
 import { articleResourceTopics, sanitizeCount, selectResources } from "./selection.server.js";
 import type { ResourceCardData, ResourceCarouselProps } from "./types.js";
 import classes from "./component.module.css";
@@ -88,20 +89,29 @@ export function ResourceCarousel({
 
   const count = sanitizeCount(props.itemCount);
   const mode = props.selectionMode || "automatic";
-  const rootPath = props.sourceRoot?.getPath() || getSiteRoot(mainNode || currentNode);
-  const blogCandidates = useJCRQuery({
-    query: `
-        SELECT * FROM [${RESOURCE_MODEL.blogNodeType}]
-        WHERE ISDESCENDANTNODE(${JSON.stringify(rootPath)})
-      `,
-  });
-  const pageCandidates = useJCRQuery({
-    query: `
-        SELECT * FROM [${RESOURCE_MODEL.pageNodeType}]
-        WHERE ISDESCENDANTNODE(${JSON.stringify(rootPath)})
-      `,
-  });
-  const candidates = [...blogCandidates, ...pageCandidates];
+  const article = mainNode || currentNode;
+  const completeFallback = props.completeFallback !== false;
+  const automaticTopics = mode === "automatic" ? articleResourceTopics(article) : [];
+  let candidates: JCRNodeWrapper[] = [];
+  let loadUnfilteredCandidates: (() => JCRNodeWrapper[]) | undefined;
+  if (mode !== "manual" || completeFallback) {
+    const rootPath = props.sourceRoot?.getPath() || getSiteRoot(article);
+    // New and edited candidates both invalidate the same source subtree.
+    server.render.addCacheDependency(
+      { flushOnPathMatchingRegexp: "\\Q" + rootPath + "\\E(?:/.*)?" },
+      renderContext,
+    );
+    const session = renderContext.getMainResource().getNode().getSession();
+    const loadAll = () => resourceCandidates(session, rootPath);
+    let topicalCandidates: JCRNodeWrapper[] | undefined;
+    try {
+      topicalCandidates = topicalResourceCandidates(session, rootPath, automaticTopics);
+    } catch {
+      // Some repositories may not support reference predicates on both selectors.
+    }
+    candidates = topicalCandidates ?? loadAll();
+    if (topicalCandidates) loadUnfilteredCandidates = loadAll;
+  }
   const thematicNodes =
     mode === "filtered"
       ? nodes(props.filteredThemes)
@@ -133,31 +143,38 @@ export function ResourceCarousel({
             props.manualItems,
         )
       : [];
-  const article = mainNode || currentNode;
   const isBlogCarousel = article.isNodeType(RESOURCE_MODEL.blogNodeType);
   const items = selectResources({
     candidates,
     manualNodes,
-    currentNode: mainNode || currentNode,
+    currentNode: article,
     count,
     mode,
+    automaticTopics,
+    loadUnfilteredCandidates,
     thematicIds: nodeIds(thematicNodes),
     contentTypeIds: nodeIds(contentTypeNodes),
     legacyIds: nodeIds(legacyNodes),
-    completeFallback: props.completeFallback !== false,
+    completeFallback,
     minimumItems: props.minimumItems ?? (isBlogCarousel ? 1 : 6),
   });
 
-  for (const dependency of [
+  const dependencies = [
     article,
-    ...articleResourceTopics(article),
-    ...candidates,
+    ...automaticTopics,
     ...manualNodes,
     ...thematicNodes,
     ...contentTypeNodes,
     ...legacyNodes,
-  ]) {
-    server.render.addCacheDependency({ path: dependency.getPath() }, renderContext);
+  ];
+  for (const path of new Set(dependencies.map((node) => node.getPath()))) {
+    server.render.addCacheDependency({ path }, renderContext);
+  }
+  for (const topic of automaticTopics) {
+    server.render.addCacheDependency(
+      { flushOnPathMatchingRegexp: "\\Q" + topic.getPath() + "\\E/.*" },
+      renderContext,
+    );
   }
 
   if (items.length === 0) {

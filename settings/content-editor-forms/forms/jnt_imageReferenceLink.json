@@ -1,0 +1,27 @@
+{
+  "nodeType": "jnt:imageReferenceLink",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "<main>",
+          "fields": [
+            {
+              "name": "j:alternateText",
+              "declaringNodeType": "jnt:imageReferenceLink",
+              "labelKey": "jahiacom:jahiacom.editor.jnt.imageReferenceLink.j_alternateText.label",
+              "descriptionKey": "jahiacom:jahiacom.editor.jnt.imageReferenceLink.j_alternateText.help"
+            },
+            {
+              "name": "j:linkType",
+              "declaringNodeType": "jnt:imageReferenceLink",
+              "labelKey": "jahiacom:jahiacom.editor.jnt.imageReferenceLink.j_linkType.label"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

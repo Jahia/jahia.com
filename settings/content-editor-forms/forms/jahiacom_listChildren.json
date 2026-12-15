@@ -1,0 +1,65 @@
+{
+  "nodeType": "jahiacom:listChildren",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "jahiacom-form-sources",
+          "labelKey": "jahiacom:jahiacom.form.group.sources",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "parent",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:listChildren",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.listChildren.parent.label",
+              "descriptionKey": "jahiacom:jahiacom.editor.jahiacom.listChildren.parent.help"
+            },
+            {
+              "name": "nodeType",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:listChildren",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.listChildren.nodeType.label",
+              "descriptionKey": "jahiacom:jahiacom.editor.jahiacom.listChildren.nodeType.help"
+            }
+          ]
+        },
+        {
+          "name": "jahiacom-form-filters",
+          "labelKey": "jahiacom:jahiacom.form.group.filters",
+          "rank": 2,
+          "fields": [
+            {
+              "name": "categoryFilters",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:listChildren",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.listChildren.categoryFilters.label",
+              "descriptionKey": "jahiacom:jahiacom.editor.jahiacom.listChildren.categoryFilters.help"
+            }
+          ]
+        },
+        {
+          "name": "jahiacom-form-messages",
+          "labelKey": "jahiacom:jahiacom.form.group.messages",
+          "rank": 3,
+          "fields": [
+            {
+              "name": "emptyState",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:listChildren",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.listChildren.emptyState.label"
+            },
+            {
+              "name": "clearButtonLabel",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:listChildren",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.listChildren.clearButtonLabel.label"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

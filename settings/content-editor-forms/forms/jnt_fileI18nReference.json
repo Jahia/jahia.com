@@ -1,0 +1,21 @@
+{
+  "nodeType": "jnt:fileI18nReference",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "jnt:fileReference",
+          "fields": [
+            {
+              "name": "j:node",
+              "declaringNodeType": "jnt:fileI18nReference",
+              "labelKey": "jahiacom:jahiacom.editor.jnt.fileI18nReference.j_node.label"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
