@@ -16,6 +16,20 @@ export const timestamp = (entry: JCRNodeWrapper, propertyName: string) => {
   return Number.isFinite(fallback) ? fallback : 0;
 };
 
+export const markedUpdateTimestamp = (entry: JCRNodeWrapper) =>
+  entry.hasProperty("useLastModifiedDate") && entry.getProperty("useLastModifiedDate").getBoolean()
+    ? timestamp(entry, "jcr:lastModified")
+    : 0;
+
+export const sortBlogEntriesByEditorialDate = (entries: JCRNodeWrapper[]) =>
+  entries
+    .map((entry) => ({
+      entry,
+      date: Math.max(timestamp(entry, "date"), markedUpdateTimestamp(entry)),
+    }))
+    .sort((first, second) => second.date - first.date)
+    .map(({ entry }) => entry);
+
 const isPublished = (entry: JCRNodeWrapper) =>
   entry.hasProperty("j:published") && entry.getProperty("j:published").getBoolean();
 
