@@ -1,5 +1,18 @@
 # Jahia.com Template Set Changelog
 
+## 2.8.0
+
+### New Features
+
+* Simplify jContent forms and manage the navbar from the Site Navigation extension.
+  Reduce JCR work for site search and automatic resource carousels.
+  Add an Updated checkbox to move a resource up when published and align the resource grid in French and English.
+  Keep manual glossary resources and legacy FAQs available, and filter HTML in the Code component.
+
+### Bug Fixes
+
+* Push page metadata to the dataLayer on every page, without waiting for jExperience.
+
 ## 2.7.1
 
 * Keep glossary pages available when a term or its URL cannot be resolved during rendering.
