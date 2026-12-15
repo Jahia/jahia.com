@@ -31,6 +31,17 @@ const upperBar = (languages = {}) => ({
   rss: { url: "", labels: {} },
 });
 
+test("the registered authoring app loads the 2.7.0 navigation editor revision", () => {
+  const appConfig = JSON.parse(
+    readFileSync(new URL("../javascript/apps/jahia.json", import.meta.url), "utf8"),
+  );
+  const registeredApp = readFileSync(
+    new URL(`../${appConfig.jahia.apps.jahia}`, import.meta.url),
+    "utf8",
+  );
+  assert.match(registeredApp, /navigation\/manager\.js\?editor=tabs-2["']/);
+});
+
 test("an optional site logo is validated with the rest of the navigation settings", () => {
   const logo = {
     image: "logo-uuid",

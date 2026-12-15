@@ -193,7 +193,7 @@ for (const language of ["fr", "en"])
     }
 
 for (const editMode of [false, true]) {
-  test(`site FAQ defaults to chevron cards and keeps an explicit classic view, edit=${editMode}`, () => {
+  test(`site accordion keeps its classic default and explicit chevron cards, edit=${editMode}`, () => {
     const views = new Map();
     const lib = {
       jahiaComponent: (options, view) => {
@@ -224,12 +224,11 @@ for (const editMode of [false, true]) {
     };
     const cards = load("../src/views/Accordion/cards.server.tsx", imports);
     load("../src/views/Accordion/default.server.tsx", { ...imports, "./cards.server.jsx": cards });
-    load("../src/views/Accordion/classic.server.tsx", imports);
-    assert.equal(views.get("default"), views.get("cards"));
-    assert.notEqual(views.get("default"), views.get("classic"));
+    assert.equal(views.get("default"), views.get("classic"));
+    assert.notEqual(views.get("default"), views.get("cards"));
     const context = { currentNode: {}, renderContext: { isEditMode: () => editMode } };
     for (const [view, childView] of [
-      ["default", "hidden.faqCard"],
+      ["default", "hidden.collapsible"],
       ["cards", "hidden.faqCard"],
       ["classic", "hidden.collapsible"],
     ]) {

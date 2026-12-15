@@ -1,0 +1,88 @@
+{
+  "nodeType": "jahiacom:section",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "jahiacom-form-introduction",
+          "labelKey": "jahiacom:jahiacom.form.group.introduction",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "jcr:title",
+              "rank": 1,
+              "declaringNodeType": "mix:title"
+            },
+            {
+              "name": "ce:systemName",
+              "rank": 2
+            },
+            {
+              "name": "eyebrow",
+              "rank": 3,
+              "declaringNodeType": "jahiacom:section"
+            },
+            {
+              "name": "subtitle",
+              "rank": 4,
+              "declaringNodeType": "jahiacom:section"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "jahiacom-settings",
+      "labelKey": "jahiacom:jahiacom.editor.settings",
+      "requiredPermission": "viewContentTab",
+      "rank": 1.5,
+      "expanded": false,
+      "fieldSets": [
+        {
+          "name": "jahiacom-settings-display",
+          "labelKey": "jahiacom:jahiacom.form.group.display",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "columns",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:section",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.section.columns.label",
+              "descriptionKey": "jahiacom:jahiacom.editor.jahiacom.section.columns.help"
+            },
+            {
+              "name": "width",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:section"
+            },
+            {
+              "name": "gap",
+              "rank": 3,
+              "declaringNodeType": "jahiacom:section",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.section.gap.label"
+            }
+          ]
+        },
+        {
+          "name": "jahiacom-settings-appearance",
+          "labelKey": "jahiacom:jahiacom.form.group.appearance",
+          "rank": 2,
+          "fields": [
+            {
+              "name": "theme",
+              "declaringNodeType": "jahiacommix:container",
+              "rank": 1
+            },
+            {
+              "name": "background",
+              "declaringNodeType": "jahiacommix:container",
+              "rank": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

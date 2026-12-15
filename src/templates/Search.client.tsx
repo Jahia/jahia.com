@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+} from "react";
 import { createPortal } from "react-dom";
 import classes from "./Search.module.css";
 
@@ -13,6 +20,14 @@ export type SearchState = {
 const subscribeToBrowser = () => () => undefined;
 const getBrowserSnapshot = () => true;
 const getServerSnapshot = () => false;
+
+function clearSearchFromAddress() {
+  const url = new URL(window.location.href);
+  if (url.searchParams.has("search")) {
+    url.searchParams.delete("search");
+    window.history.replaceState(window.history.state, "", url);
+  }
+}
 
 const labels = {
   fr: {
@@ -59,6 +74,15 @@ export default function SearchDialog({
   const panel = useRef<HTMLElement>(null);
   const request = useRef<AbortController | null>(null);
 
+  const closeSearch = useCallback(() => {
+    request.current?.abort();
+    request.current = null;
+    setLoading(false);
+
+    clearSearchFromAddress();
+    onClose();
+  }, [onClose]);
+
   useEffect(() => {
     if (!open) return;
     const previousFocus =
@@ -68,7 +92,7 @@ export default function SearchDialog({
     window.requestAnimationFrame(() => input.current?.focus());
     const handler = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        onClose();
+        closeSearch();
         return;
       }
       if (event.key !== "Tab") return;
@@ -92,12 +116,13 @@ export default function SearchDialog({
       document.body.style.overflow = previousOverflow;
       previousFocus?.focus();
     };
-  }, [open, onClose]);
+  }, [open, closeSearch]);
 
   useEffect(() => () => request.current?.abort(), []);
 
   const submitSearch = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    clearSearchFromAddress();
     const value = String(new FormData(event.currentTarget).get("search") || "").slice(0, 120);
     const url = new URL(window.location.href);
     url.searchParams.set("search", value);
@@ -115,7 +140,9 @@ export default function SearchDialog({
       });
       if (!response.ok) throw new Error(`Search request failed with ${response.status}`);
 
-      const document = new DOMParser().parseFromString(await response.text(), "text/html");
+      const html = await response.text();
+      if (controller.signal.aborted) return;
+      const document = new DOMParser().parseFromString(html, "text/html");
       const encoded = document
         .querySelector<HTMLElement>("[data-jahia-search-payload]")
         ?.getAttribute("data-jahia-search-payload");
@@ -157,9 +184,8 @@ export default function SearchDialog({
         invalid: payload.invalid,
         results: safeResults.slice(0, 20),
       });
-      window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") return;
+    } catch {
+      if (controller.signal.aborted) return;
       setFailed(true);
     } finally {
       if (request.current === controller) {
@@ -184,7 +210,7 @@ export default function SearchDialog({
           : "";
 
   return createPortal(
-    <div className={classes.overlay} role="presentation" onMouseDown={onClose}>
+    <div className={classes.overlay} role="presentation" onMouseDown={closeSearch}>
       <section
         ref={panel}
         className={classes.panel}
@@ -198,7 +224,12 @@ export default function SearchDialog({
             <span>Jahia.com</span>
             <h2 id="jahia-search-title">{t.title}</h2>
           </div>
-          <button type="button" className={classes.close} onClick={onClose} aria-label={t.close}>
+          <button
+            type="button"
+            className={classes.close}
+            onClick={closeSearch}
+            aria-label={t.close}
+          >
             <span className="i-ri:close-large-line" aria-hidden="true" />
           </button>
         </header>

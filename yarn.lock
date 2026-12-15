@@ -1442,6 +1442,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/css-tree@npm:^3.2.0":
+  version: 3.2.0
+  resolution: "@types/css-tree@npm:3.2.0"
+  checksum: 10c0/b95968d165f1e38022837565430f1cce580be713c11de560a1154bc64d083f862214c0aeb274c00d3fbe5f94a980a95d771a5b2916162c472e45ea64dda4a528
+  languageName: node
+  linkType: hard
+
 "@types/estree@npm:1.0.9":
   version: 1.0.9
   resolution: "@types/estree@npm:1.0.9"
@@ -3453,9 +3460,11 @@ __metadata:
     "@jahia/javascript-modules-library": "npm:^1.2.0"
     "@jahia/vite-plugin": "npm:^1.2.0"
     "@lottiefiles/dotlottie-wc": "npm:^0.9.4"
+    "@types/css-tree": "npm:^3.2.0"
     "@types/react": "npm:^19.2.7"
     "@types/react-dom": "npm:^19.2.3"
     clsx: "npm:^2.1.1"
+    css-tree: "npm:^3.1.0"
     eslint: "npm:^9.39.1"
     globals: "npm:^16.5.0"
     i18next: "npm:^25.6.3"

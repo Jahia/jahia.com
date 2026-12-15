@@ -1,0 +1,85 @@
+{
+  "nodeType": "jahiacom:partnerTestimonial",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "jahiacom-form-quote",
+          "labelKey": "jahiacom:jahiacom.form.group.quote",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "jcr:title",
+              "rank": 1,
+              "declaringNodeType": "mix:title"
+            },
+            {
+              "name": "ce:systemName",
+              "rank": 2
+            },
+            {
+              "name": "comment",
+              "rank": 3,
+              "declaringNodeType": "jahiacom:partnerTestimonial",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.partnerTestimonial.comment.label"
+            }
+          ]
+        },
+        {
+          "name": "jahiacom-form-identity",
+          "labelKey": "jahiacom:jahiacom.form.group.identity",
+          "rank": 2,
+          "fields": [
+            {
+              "name": "author",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:partnerTestimonial"
+            },
+            {
+              "name": "authorTitle",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:partnerTestimonial"
+            }
+          ]
+        },
+        {
+          "name": "jahiacom-form-display",
+          "labelKey": "jahiacom:jahiacom.form.group.display",
+          "rank": 3,
+          "fields": [
+            {
+              "name": "rating",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:partnerTestimonial"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "jahiacom-settings",
+      "labelKey": "jahiacom:jahiacom.editor.settings",
+      "requiredPermission": "viewContentTab",
+      "rank": 1.5,
+      "expanded": false,
+      "fieldSets": [
+        {
+          "name": "jahiacom-settings-order",
+          "labelKey": "jahiacom:jahiacom.editor.group.order",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "position",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:partnerTestimonial",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.partnerTestimonial.position.label",
+              "descriptionKey": "jahiacom:jahiacom.editor.jahiacom.partnerTestimonial.position.help"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

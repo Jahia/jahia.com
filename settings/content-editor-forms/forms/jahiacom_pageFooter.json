@@ -7,11 +7,30 @@
       "fieldSets": [
         {
           "name": "jahiacom:pageFooter",
-          "fields": [{ "name": "jcr:title", "hide": true }]
+          "fields": [
+            {
+              "name": "jcr:title",
+              "hide": true
+            },
+            {
+              "name": "bottomLinks",
+              "declaringNodeType": "jahiacom:pageFooter",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.pageFooter.bottomLinks.label"
+            }
+          ]
         },
-        { "name": "jahiacommix:cta", "hide": true },
-        { "name": "jmix:internalLink", "hide": true },
-        { "name": "jmix:externalLink", "hide": true }
+        {
+          "name": "jahiacommix:cta",
+          "hide": true
+        },
+        {
+          "name": "jmix:internalLink",
+          "hide": true
+        },
+        {
+          "name": "jmix:externalLink",
+          "hide": true
+        }
       ]
     }
   ]

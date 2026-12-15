@@ -9,6 +9,7 @@ import type { JCRNodeWrapper } from "org.jahia.services.content";
 import { useTranslation } from "react-i18next";
 import Filter from "./Filter.client.jsx";
 import classes from "./styles.module.css";
+import { sortResourcePages } from "../../utils/resourceListingOrder.js";
 import { availableCategories, contentCategories } from "../../utils/contentCategories.js";
 
 interface Props {
@@ -44,28 +45,46 @@ jahiaComponent(
   },
   (
     { parent, nodeType = "jnt:page", categoryFilters, emptyState, clearButtonLabel }: Props,
-    { currentNode, renderContext },
+    { currentNode, currentResource, renderContext },
   ) => {
     const { t } = useTranslation();
     const source = parent ?? pageAncestor(currentNode);
     if (!source) return null;
+    const sourcePath = source.getPath();
+    const isResourceLibrary = sourcePath.includes("/home/resources/livres-blancs-videos-autres");
 
     const children = useJCRQuery({
       query: `SELECT * FROM [${nodeType}]
-              WHERE ISDESCENDANTNODE(${JSON.stringify(source.getPath())})
+              WHERE ISDESCENDANTNODE(${JSON.stringify(sourcePath)})
               ORDER BY [jcr:created] DESC`,
     });
-    const childrenAndCategories = children.map((child) => {
+    const locale = currentResource.getLocale();
+    const language = locale.getLanguage();
+    const visibleChildren = children.filter((child) => {
       server.render.addCacheDependency({ path: child.getPath() }, renderContext);
-      return { child, categories: contentCategories(child) };
+      if (!isResourceLibrary || !child.isNodeType("jnt:page")) return true;
+      if (!child.hasI18N(locale, false)) return false;
+
+      const translation = child.getI18N(locale, false);
+      server.render.addCacheDependency({ path: translation.getPath() }, renderContext);
+      return (
+        !child.hasProperty("j:invalidLanguages") ||
+        !Array.from(child.getProperty("j:invalidLanguages").getValues(), (value) =>
+          value.getString(),
+        ).includes(language)
+      );
     });
+    const childrenAndCategories = sortResourcePages(visibleChildren).map((child) => ({
+      child,
+      categories: contentCategories(child),
+    }));
 
     const configuredRoots = (categoryFilters || [])
       .filter((root): root is JCRNodeWrapper => root !== null)
       .slice(0, 2);
-    const fallbackPaths = source.getPath().includes("/home/customer-stories")
+    const fallbackPaths = sourcePath.includes("/home/customer-stories")
       ? ["/sites/systemsite/categories/industry", "/sites/systemsite/categories/topics"]
-      : source.getPath().includes("/home/resources/livres-blancs-videos-autres")
+      : isResourceLibrary
         ? ["/sites/systemsite/categories/resourcestypes", "/sites/systemsite/categories/topics"]
         : [];
     const roots =
@@ -130,7 +149,13 @@ jahiaComponent(
       server.render.addCacheDependency({ path: node.getPath() }, renderContext);
 
     return (
-      <Island component={Filter} props={{ stateId: currentNode.getIdentifier() }}>
+      <Island
+        component={Filter}
+        props={{
+          stateId: currentNode.getIdentifier(),
+          className: isResourceLibrary ? classes.resourceLibrary : undefined,
+        }}
+      >
         {filters.length > 0 && (
           <div className={classes.filterPanel}>
             <div className={classes.filterFields} data-count={filters.length}>

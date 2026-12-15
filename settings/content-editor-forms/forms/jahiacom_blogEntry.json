@@ -1,0 +1,80 @@
+{
+  "nodeType": "jahiacom:blogEntry",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "jahiacom-form-text",
+          "labelKey": "jahiacom:jahiacom.form.group.text",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "jcr:title",
+              "rank": 1,
+              "declaringNodeType": "mix:title"
+            },
+            {
+              "name": "ce:systemName",
+              "rank": 2
+            },
+            {
+              "name": "summary",
+              "rank": 3,
+              "declaringNodeType": "jahiacom:blogEntry",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.blogEntry.summary.label",
+              "descriptionKey": "jahiacom:jahiacom.editor.jahiacom.blogEntry.summary.help"
+            },
+            {
+              "name": "text",
+              "rank": 4,
+              "declaringNodeType": "jahiacom:blogEntry"
+            }
+          ]
+        },
+        {
+          "name": "jahiacom-form-media",
+          "labelKey": "jahiacom:jahiacom.form.group.media",
+          "rank": 2,
+          "fields": [
+            {
+              "name": "image",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:blogEntry"
+            }
+          ]
+        },
+        {
+          "name": "jahiacom-form-publication",
+          "labelKey": "jahiacom:jahiacom.form.group.publication",
+          "rank": 3,
+          "fields": [
+            {
+              "name": "author",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:blogEntry"
+            },
+            {
+              "name": "blogType",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:blogEntry"
+            },
+            {
+              "name": "date",
+              "rank": 3,
+              "declaringNodeType": "jahiacom:blogEntry"
+            },
+            {
+              "name": "useLastModifiedDate",
+              "rank": 4,
+              "declaringNodeType": "jahiacom:blogEntry",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.blogEntry.useLastModifiedDate.label",
+              "descriptionKey": "jahiacom:jahiacom.editor.jahiacom.blogEntry.useLastModifiedDate.help"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

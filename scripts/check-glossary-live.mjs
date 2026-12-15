@@ -42,7 +42,9 @@ const request = (url, options = {}) =>
     signal: AbortSignal.timeout(60000),
   });
 const folder = `/sites/${site}/contents/glossary`;
-const query = `{jcr${workspace === "live" ? "(workspace:LIVE)" : ""}{nodeByPath(path:${JSON.stringify(folder)}){children{nodes{uuid name path properties(names:["mergedInto","j:published","j:invalidLanguages","resources"],language:"en"){name value values}}}}}}`;
+const languages = ["fr", "en"];
+// These properties are shared. A localized lookup can fail when that translation is absent.
+const query = `{jcr${workspace === "live" ? "(workspace:LIVE)" : ""}{nodeByPath(path:${JSON.stringify(folder)}){children{nodes{name path translationLanguages(isActiveOnly:false) properties(names:["mergedInto","j:published","j:invalidLanguages","resources"]){name value values}}}}}}`;
 const response = await request(new URL("/modules/graphql", origin), {
   method: "POST",
   headers: { "Content-Type": "application/json" },
@@ -54,18 +56,36 @@ if (inventory.errors) console.error(JSON.stringify(inventory.errors.map((e) => e
 if (inventory.errors || !inventory.data?.jcr?.nodeByPath)
   throw Error("Inventory query failed; check site and permissions");
 const all = inventory.data.jcr.nodeByPath.children.nodes;
-const props = (node) =>
-  Object.fromEntries(node.properties.map((p) => [p.name, p.values || p.value]));
-const eligible = all.filter(
-  (n) =>
-    props(n)["j:published"] === "true" &&
-    !props(n).mergedInto &&
-    !["fr", "en"].some((l) => (props(n)["j:invalidLanguages"] || []).includes(l)),
-);
+const eligible = all.flatMap(({ name, path, translationLanguages, properties }) => {
+  const fields = Object.fromEntries(
+    properties.map(({ name, values, value }) => [name, values ?? value]),
+  );
+  if (fields["j:published"] !== "true" || fields.mergedInto) return [];
+  const invalidLanguages = fields["j:invalidLanguages"] ?? [];
+  const availableLanguages = languages.filter(
+    (language) => translationLanguages.includes(language) && !invalidLanguages.includes(language),
+  );
+  return availableLanguages.length
+    ? [{ name, path, availableLanguages, invalidLanguages, resources: fields.resources }]
+    : [];
+});
 if (!eligible.length)
   throw Error("No eligible glossary entries; audit cannot pass on an empty inventory");
 const nodes = limit ? eligible.slice(0, limit) : eligible;
-const jobs = nodes.flatMap((node) => ["fr", "en"].map((language) => ({ node, language })));
+const pairs = nodes.filter((node) => node.availableLanguages.length === languages.length);
+const jobs = nodes.flatMap((node) =>
+  node.availableLanguages.map((language) => ({ node, language })),
+);
+const skippedTranslations = nodes.flatMap(({ name, path, availableLanguages, invalidLanguages }) =>
+  languages
+    .filter((language) => !availableLanguages.includes(language))
+    .map((language) => ({
+      name,
+      path,
+      language,
+      reason: invalidLanguages.includes(language) ? "invalid-language" : "missing-translation",
+    })),
+);
 const pages = [],
   failures = [];
 let cursor = 0,
@@ -86,7 +106,7 @@ await Promise.all(
         if (r.status !== 200 || !html.includes('id="definition"')) issues.push("render-error");
         if (targets.length) issues.push("synchronous-related-terms-visible");
         const manual = /\bdata-glossary-manual-resources(?:=|\s|>)/.test(html);
-        if (manual && !props(node).resources?.length) issues.push("unexpected-manual-resources");
+        if (manual && !node.resources?.length) issues.push("unexpected-manual-resources");
         const deferred = /data-deferred-resources=|\.suggestions\.html/.test(html);
         if (deferred) issues.push("automatic-suggestions-visible");
         const page = {
@@ -119,7 +139,7 @@ await Promise.all(
     }
   }),
 );
-for (const node of nodes) {
+for (const node of pairs) {
   const pair = pages.filter((p) => p.path === node.path);
   if (pair.length !== 2 || JSON.stringify(pair[0].targets) !== JSON.stringify(pair[1].targets))
     failures.push({ name: node.name, issues: ["fr-en-mismatch"] });
@@ -149,8 +169,10 @@ const report = {
   site,
   workspace,
   scope: limit ? "sample" : "full",
-  pairs: nodes.length,
+  entries: nodes.length,
+  pairs: pairs.length,
   pageCount: pages.length,
+  skippedTranslations,
   timing,
   warnings,
   failures,
@@ -161,8 +183,10 @@ await writeFile(output, JSON.stringify(report, null, 2));
 console.log(
   JSON.stringify({
     report: output,
+    entries: report.entries,
     pairs: report.pairs,
     pages: pages.length,
+    skippedTranslations: skippedTranslations.length,
     failures: failures.length,
     timing,
     warnings,

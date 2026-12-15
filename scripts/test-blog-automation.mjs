@@ -4,24 +4,37 @@ import { test } from "node:test";
 import vm from "node:vm";
 import ts from "typescript";
 
+const compile = (path) =>
+  ts.transpileModule(readFileSync(new URL(path, import.meta.url), "utf8"), {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+      jsx: ts.JsxEmit.ReactJSX,
+    },
+  }).outputText;
+
 const loadSelection = () => {
   const module = { exports: {} };
   const model = { exports: {} };
-  const compile = (path) =>
-    ts.transpileModule(readFileSync(new URL(path, import.meta.url), "utf8"), {
-      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-    }).outputText;
+  const directAccess = { exports: {} };
+  vm.runInNewContext(compile("../src/templates/directAccessLanding.ts"), {
+    exports: directAccess.exports,
+  });
   vm.runInNewContext(compile("../src/views/ResourceCarousel/contentModel.ts"), {
     exports: model.exports,
   });
   vm.runInNewContext(compile("../src/views/ResourceCarousel/selection.server.ts"), {
     exports: module.exports,
-    require: (name) =>
-      name.endsWith("contentModel.js") ? model.exports : { buildNodeUrl: (node) => node.getPath() },
+    require: (name) => {
+      if (name.endsWith("contentModel.js")) return model.exports;
+      if (name.endsWith("directAccessLanding.js")) return directAccess.exports;
+      return { buildNodeUrl: (node) => node.getPath() };
+    },
   });
-  return module.exports;
+  return { selection: module.exports, model: model.exports };
 };
-const { selectResources, articleResourceTopics, toCard, cardPresentation } = loadSelection();
+const { selection, model } = loadSelection();
+const { selectResources, articleResourceTopics, toCard, cardPresentation } = selection;
 const root = "/sites/systemsite/categories/topics/";
 const node = (id, type, props = {}, path = `/sites/test/${id}`) => ({
   getIdentifier: () => id,
@@ -66,6 +79,232 @@ const select = (currentNode, candidates, options = {}) =>
       ...options,
     }),
   ).map((item) => item.id);
+
+test("the carousel only queries candidate sources for modes that need them", () => {
+  const article = blog("current", []);
+  const manualItem = blog("manual", []);
+  const candidate = blog("candidate", []);
+  const session = {};
+  const queries = [];
+  const cachePaths = new Set();
+  const cacheScopes = [];
+  const renderContext = {
+    getMainResource: () => ({ getNode: () => ({ getSession: () => session }) }),
+    isEditMode: () => false,
+  };
+  const lib = {
+    getNodesByJCRQuery: (querySession, query, limit) => {
+      queries.push({ querySession, query, limit });
+      return query.includes("[jahiacom:blogEntry]") ? [candidate] : [];
+    },
+    jahiaComponent() {},
+    server: {
+      render: {
+        addCacheDependency: ({ path, flushOnPathMatchingRegexp }) =>
+          path ? cachePaths.add(path) : cacheScopes.push(flushOnPathMatchingRegexp),
+      },
+    },
+    // eslint-disable-next-line @eslint-react/no-unnecessary-use-prefix -- Match the Jahia hook API in this mock.
+    useServerContext: () => ({
+      mainNode: article,
+      currentNode: node("carousel", "jahiacom:resourceCarousel"),
+      currentResource: { getLocale: () => ({ getLanguage: () => "en" }) },
+      renderContext,
+    }),
+  };
+  const module = { exports: {} };
+  const jsx = (type, props) => ({ type, props });
+  const candidateQueries = {};
+  vm.runInNewContext(compile("../src/views/ResourceCarousel/candidates.server.ts"), {
+    exports: candidateQueries,
+    require: (name) => (name === "./contentModel.js" ? model : lib),
+  });
+  vm.runInNewContext(compile("../src/views/ResourceCarousel/default.server.tsx"), {
+    exports: module.exports,
+    require: (name) => {
+      if (name === "@jahia/javascript-modules-library") return lib;
+      if (name === "react/jsx-runtime") return { jsx, jsxs: jsx };
+      if (name === "react-i18next")
+        // eslint-disable-next-line @eslint-react/no-unnecessary-use-prefix -- Match the translation hook API in this mock.
+        return { useTranslation: () => ({ t: (key) => key }) };
+      if (name === "./contentModel.js") return model;
+      if (name === "./candidates.server.js") return candidateQueries;
+      if (name === "./selection.server.js") return selection;
+      return { default: {} };
+    },
+  });
+  const { ResourceCarousel } = module.exports;
+  const props = {
+    selectionMode: "manual",
+    selectedItems: [manualItem],
+    sourceRoot: { getPath: () => "/sites/test/editor's-resources" },
+  };
+
+  assert.ok(ResourceCarousel({ ...props, completeFallback: false }));
+  assert.equal(queries.length, 0);
+  assert.deepEqual(cacheScopes, []);
+  assert.ok(cachePaths.has(manualItem.getPath()));
+  assert.ok(!cachePaths.has(candidate.getPath()));
+
+  for (const selectionMode of ["manual", "automatic", "filtered"]) {
+    queries.length = 0;
+    cachePaths.clear();
+    cacheScopes.length = 0;
+    assert.ok(ResourceCarousel({ ...props, selectionMode }));
+    assert.equal(queries.length, 2);
+    assert.match(queries[0].query, /SELECT \* FROM \[jahiacom:blogEntry\]/);
+    assert.match(queries[1].query, /SELECT \* FROM \[jnt:page\]/);
+    for (const { querySession, query, limit } of queries) {
+      assert.equal(querySession, session);
+      assert.match(query, /ISDESCENDANTNODE\('\/sites\/test\/editor''s-resources'\)/);
+      assert.equal(limit, -1);
+    }
+    assert.ok(!cachePaths.has(candidate.getPath()));
+    assert.deepEqual(cacheScopes, ["\\Q/sites/test/editor's-resources\\E(?:/.*)?"]);
+  }
+});
+
+test("topical queries include descendant categories, with exact matches for legacy refs", () => {
+  const queries = [];
+  const candidates = {};
+  const theme = topic("theme", "editor's-theme");
+  const child = topic("child", "editor's-theme/child");
+  const expected = blog("match", [child]);
+  const api = {
+    getNodesByJCRQuery: (_session, query, limit) => {
+      queries.push({ query, limit });
+      if (query.includes("[jnt:category]")) return [child];
+      return query.includes("[jahiacom:blogEntry]") ? [expected] : [];
+    },
+  };
+  vm.runInNewContext(compile("../src/views/ResourceCarousel/candidates.server.ts"), {
+    exports: candidates,
+    require: (name) => (name === "./contentModel.js" ? model : api),
+  });
+  assert.deepEqual(Array.from(candidates.topicalResourceCandidates({}, "/sites/test", [theme])), [
+    expected,
+  ]);
+  assert.match(queries[0].query, /ISDESCENDANTNODE\('.*editor''s-theme'\)/);
+  assert.equal(queries[0].limit, 65);
+  for (const { query } of queries.slice(1)) {
+    assert.match(query, /AND \(\[j:defaultCategory\] = 'theme' OR \[j:defaultCategory\] = 'child'/);
+    assert.match(query, /\[blogType\] = 'theme'\)$/);
+    assert.doesNotMatch(query, /\[blogType\] = 'child'/);
+  }
+  queries.length = 0;
+  assert.equal(candidates.topicalResourceCandidates({}, "/sites/test", []), undefined);
+  assert.equal(
+    candidates.topicalResourceCandidates({}, "/sites/test", Array(65).fill(theme)),
+    undefined,
+  );
+  assert.equal(queries.length, 0);
+});
+
+test("topical queries preserve the exhaustive order for equal titles and dates at the cutoff", () => {
+  const theme = topic("theme");
+  const current = blog("current", [theme]);
+  const first = blog("first", [theme], { "jcr:title": "Same title" });
+  const second = blog("second", [theme], { "jcr:title": "Same title" });
+  const latest = blog("latest", [theme], { date: "2026-02-01" });
+  let fallbacks = 0;
+  const loadUnfilteredCandidates = () => {
+    fallbacks++;
+    return [first, second, latest];
+  };
+  assert.deepEqual(
+    select(current, [second, first, latest], { count: 2, loadUnfilteredCandidates }),
+    ["latest", "first"],
+  );
+  assert.equal(fallbacks, 1);
+  assert.deepEqual(
+    select(current, [second, first, latest], { count: 1, loadUnfilteredCandidates }),
+    ["latest"],
+  );
+  assert.equal(fallbacks, 1);
+});
+
+test("the carousel resolves links, images and descriptions only for the cards it displays", () => {
+  const matching = topic("matching");
+  const current = blog("current", [matching]);
+  const image = node("cover", "jnt:file");
+  const manual = blog("manual", [], { image: [image] });
+  const recent = blog("recent", [matching], { date: "2026-04-01", image: [image] });
+  const older = blog("older", [matching], { date: "2026-03-01", image: [image] });
+  const unrelated = blog("unrelated", [topic("another")], { date: "2026-05-01" });
+  const urlReads = [];
+  const imageReads = [];
+  const descriptionReads = [];
+  for (const candidate of [manual, recent, older, unrelated, current]) {
+    const getPath = candidate.getPath;
+    const getProperty = candidate.getProperty;
+    const getPropertyAsString = candidate.getPropertyAsString;
+    candidate.getPath = () => {
+      urlReads.push(candidate.getIdentifier());
+      return getPath();
+    };
+    candidate.getProperty = (name) => {
+      if (name === "image") imageReads.push(candidate.getIdentifier());
+      return getProperty(name);
+    };
+    candidate.getPropertyAsString = (name) => {
+      if (name === "summary") {
+        const id = candidate.getIdentifier();
+        descriptionReads.push(id);
+        return "Description " + id;
+      }
+      return getPropertyAsString(name);
+    };
+  }
+  const options = {
+    currentNode: current,
+    candidates: [older, current, unrelated, recent],
+    manualNodes: [manual, recent],
+    thematicIds: ["matching"],
+    contentTypeIds: [],
+    legacyIds: [],
+    completeFallback: true,
+    count: 2,
+    minimumItems: 1,
+  };
+  for (const [mode, expected] of [
+    ["automatic", ["recent", "older"]],
+    ["filtered", ["recent", "older"]],
+    ["manual", ["manual", "recent"]],
+  ]) {
+    urlReads.length = 0;
+    imageReads.length = 0;
+    descriptionReads.length = 0;
+    const items = Array.from(selectResources({ ...options, mode }));
+    assert.deepEqual(
+      items.map((item) => item.id),
+      expected,
+    );
+    assert.deepEqual(
+      items.map((item) => item.url),
+      expected.map((id) => "/sites/test/" + id),
+    );
+    assert.ok(items.every((item) => item.image === image));
+    assert.deepEqual(
+      items.map((item) => item.description),
+      expected.map((id) => "Description " + id),
+    );
+    assert.deepEqual(urlReads, expected);
+    assert.deepEqual(imageReads, expected);
+    assert.deepEqual(descriptionReads, expected);
+  }
+  urlReads.length = 0;
+  imageReads.length = 0;
+  descriptionReads.length = 0;
+  assert.deepEqual(
+    Array.from(
+      selectResources({ ...options, candidates: [recent], mode: "automatic", minimumItems: 2 }),
+    ),
+    [],
+  );
+  assert.deepEqual(urlReads, []);
+  assert.deepEqual(imageReads, []);
+  assert.deepEqual(descriptionReads, []);
+});
 
 test("blog automatic selection follows changed article topics without copying filters", () => {
   const seo = topic("seo");
@@ -141,10 +380,7 @@ function editorHarness({ categories = [], query, initial = {} } = {}) {
     get: (type, key) => (key === "Category" ? nativeCategory : entries.get(`${type}/${key}`)),
   };
   vm.runInNewContext(
-    readFileSync(
-      new URL("../javascript/apps/partner-editors-2.4.1-navbar.js", import.meta.url),
-      "utf8",
-    ),
+    readFileSync(new URL("../javascript/apps/content-editor-v2.js", import.meta.url), "utf8"),
     {
       window: {
         jahia: { uiExtender: { registry }, moonstone: { Button: "button", Typography: "span" } },

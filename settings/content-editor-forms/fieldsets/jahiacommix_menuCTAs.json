@@ -1,5 +1,27 @@
 {
   "name": "jahiacommix:menuCTAs",
   "priority": 2,
-  "fields": [{ "name": "utilityNavigationLinks", "hide": true }]
+  "hide": true,
+  "fields": [
+    {
+      "name": "utilityNavigationLinks",
+      "hide": true
+    },
+    {
+      "name": "primaryCTALink",
+      "hide": true
+    },
+    {
+      "name": "primaryCTALabel",
+      "hide": true
+    },
+    {
+      "name": "secondaryCTALink",
+      "hide": true
+    },
+    {
+      "name": "secondaryCTALabel",
+      "hide": true
+    }
+  ]
 }

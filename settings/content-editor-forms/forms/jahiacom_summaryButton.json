@@ -1,0 +1,100 @@
+{
+  "nodeType": "jahiacom:summaryButton",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "summary-general",
+          "labelKey": "jahiacom:jahiacom_summaryButton.form.general",
+          "descriptionKey": "jahiacom:jahiacom_summaryButton.form.generalHelp",
+          "rank": 2,
+          "fields": [
+            {
+              "name": "enabled",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:summaryButton"
+            },
+            {
+              "name": "placement",
+              "hide": true,
+              "declaringNodeType": "jahiacom:summaryButton"
+            },
+            {
+              "name": "buttonLabel",
+              "rank": 3,
+              "declaringNodeType": "jahiacom:summaryButton",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.summaryButton.buttonLabel.label"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "jahiacom-settings",
+      "labelKey": "jahiacom:jahiacom.editor.settings",
+      "requiredPermission": "viewContentTab",
+      "rank": 1.5,
+      "expanded": false,
+      "fieldSets": [
+        {
+          "name": "jahiacom-settings-summaryFormat",
+          "labelKey": "jahiacom:jahiacom.form.group.summaryFormat",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "presentation",
+              "rank": 1,
+              "selectorType": "SummaryPresentation",
+              "declaringNodeType": "jahiacom:summaryButton"
+            },
+            {
+              "name": "variation",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:summaryButton"
+            },
+            {
+              "name": "initialMode",
+              "rank": 3,
+              "declaringNodeType": "jahiacom:summaryButton",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.summaryButton.initialMode.label"
+            },
+            {
+              "name": "briefItems",
+              "rank": 4,
+              "declaringNodeType": "jahiacom:summaryButton"
+            },
+            {
+              "name": "detailedItems",
+              "rank": 5,
+              "declaringNodeType": "jahiacom:summaryButton"
+            }
+          ]
+        },
+        {
+          "name": "jahiacom-settings-summaryActions",
+          "labelKey": "jahiacom:jahiacom.form.group.summaryActions",
+          "rank": 2,
+          "fields": [
+            {
+              "name": "showDetailed",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:summaryButton"
+            },
+            {
+              "name": "showCopy",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:summaryButton"
+            },
+            {
+              "name": "showSources",
+              "rank": 3,
+              "declaringNodeType": "jahiacom:summaryButton"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

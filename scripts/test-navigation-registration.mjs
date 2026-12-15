@@ -6,8 +6,9 @@ import { runInNewContext } from "node:vm";
 const manifest = JSON.parse(
   readFileSync(new URL("../javascript/apps/jahia.json", import.meta.url), "utf8"),
 );
-function route() {
+function bootstrap() {
   const entries = new Map();
+  entries.set("selectorType/Checkbox", { key: "Checkbox", cmp: () => null });
   const registry = {
     add: (type, key, value) => entries.set(type + "/" + key, value),
     get: (type, key) => entries.get(type + "/" + key),
@@ -16,12 +17,20 @@ function route() {
     readFileSync(new URL("../" + manifest.jahia.apps.jahia, import.meta.url), "utf8"),
     {
       window: {
-        jahia: { uiExtender: { registry }, i18n: { addResourceBundle() {} } },
+        jahia: {
+          uiExtender: { registry },
+          i18n: { addResourceBundle() {} },
+          jcontent: {
+            ContentEditorContext: { Consumer: "editor" },
+            ContentEditorSectionContext: { Consumer: "sections" },
+          },
+        },
       },
     },
   );
-  return entries.get("adminRoute/jahiacom-navigation");
+  return entries;
 }
+const route = () => bootstrap().get("adminRoute/jahiacom-navigation");
 const visible = (entry, permissions, modules) =>
   permissions[entry.requiredPermission] !== false &&
   modules.includes(entry.requireModuleInstalledOnSite);
@@ -44,4 +53,13 @@ test("navbar is visible to editors without requiring write access on the site ro
   );
   assert.equal(visible(entry, { jContentAccess: false }, ["jahiacom"]), false);
   assert.equal(visible(entry, { jContentAccess: true }, ["other"]), false);
+});
+
+test("the navigation extension replaces the former page selectors", () => {
+  const entries = bootstrap();
+  assert.ok(entries.has("adminRoute/jahiacom-navigation"));
+  assert.ok(!entries.has("selectorType/UtilityItemsPicker"));
+  assert.ok(!entries.has("selectorType/UpgradeUtilityItemsPicker"));
+  assert.ok(!entries.has("selectorType.onChange/jahiacomInlineUtilitySettings"));
+  assert.ok(entries.has("selectorType/FooterLinksPicker"));
 });

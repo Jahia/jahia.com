@@ -2,7 +2,7 @@ import { Island } from "@jahia/javascript-modules-library";
 import { useTranslation } from "react-i18next";
 import Carousel from "../../views/ResourceCarousel/Carousel.client.jsx";
 import { CTA } from "../../mixins/CTA/index.jsx";
-import type { EntryResource } from "./deferredSuggestions.js";
+import type { EntryResource } from "./types.js";
 import classes from "./component.module.css";
 
 export default function ManualResources({ resources }: { resources: EntryResource[] }) {

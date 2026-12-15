@@ -1,12 +1,51 @@
 {
   "name": "jahiacommix:navigationPanel",
   "priority": 2,
+  "hide": true,
   "fields": [
     {
-      "name": "navLandingPage"
+      "name": "navLandingPage",
+      "hide": true
     },
     {
-      "name": "navLandingLinkDisabled"
+      "name": "navLandingLinkDisabled",
+      "hide": true
+    },
+    {
+      "name": "navFeatureEyebrow",
+      "hide": true
+    },
+    {
+      "name": "navFeatureHeading",
+      "hide": true
+    },
+    {
+      "name": "navFeatureText",
+      "hide": true
+    },
+    {
+      "name": "navFeatureLink",
+      "hide": true
+    },
+    {
+      "name": "navFeatureLabel",
+      "hide": true
+    },
+    {
+      "name": "navColumnOneLabel",
+      "hide": true
+    },
+    {
+      "name": "navColumnOneLinks",
+      "hide": true
+    },
+    {
+      "name": "navColumnTwoLabel",
+      "hide": true
+    },
+    {
+      "name": "navColumnTwoLinks",
+      "hide": true
     },
     {
       "name": "navIntroEyebrow",

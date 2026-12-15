@@ -1,0 +1,15 @@
+{
+  "nodeType": "jahiacom:summaryArea",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "options",
+      "fieldSets": [
+        {
+          "name": "system",
+          "descriptionKey": "jahiacom:jahiacom.editor.jahiacom.summaryArea.help"
+        }
+      ]
+    }
+  ]
+}

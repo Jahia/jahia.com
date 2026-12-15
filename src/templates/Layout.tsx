@@ -186,11 +186,7 @@ export const Layout = ({
             current={mainNode}
             language={lang}
           />
-          <Breadcrumb
-            pageType={pageType ?? props.pageType}
-            title={title}
-            glossaryHub={glossary?.isHub}
-          />
+          <Breadcrumb pageType={pageType ?? props.pageType} title={title} />
         </div>
         <main id="main-content" tabIndex={-1}>
           {children}

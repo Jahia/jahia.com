@@ -42,7 +42,6 @@ export type NavigationItemFields = {
 export type NavigationPanelFields = {
   navLandingPage?: JCRNodeWrapper;
   navLandingLinkDisabled?: boolean;
-
   navFeatureEyebrow?: string;
   navFeatureHeading?: string;
   navFeatureText?: string;
@@ -69,7 +68,6 @@ export type NavigationPanel = {
   branchOrder?: Record<string, string[]>;
   childOrder?: Record<string, string[]>;
   automatic?: boolean;
-
   landing?: Page;
   feature?: { eyebrow?: string; heading: string; text?: string; link: Page };
   columns?: Group[];
@@ -86,17 +84,6 @@ export type Group = {
   panel?: NavigationPanel;
 };
 export type Entry = Group | Page;
-
-export type AutomaticNavigationSettings = { navbarMode?: "legacy" | "automatic" };
-export type AutomaticNavigationFields = {
-  navExcluded?: boolean;
-  navExpandChildren?: boolean;
-  navAutoLabel?: string;
-  navOtherLinksLabel?: string;
-  navDiscoverVisible?: boolean;
-  navDiscoverLabel?: string;
-  navDiscoverPage?: JCRNodeWrapper;
-};
 
 export type HomeNavbarButtonFields = {
   primaryCTALink?: JCRNodeWrapper;

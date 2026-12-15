@@ -1,10 +1,11 @@
 {
   "name": "jahiacommix:homeUtilityNavigation",
   "priority": 2,
+  "hide": true,
   "fields": [
     {
       "name": "utilityItemsData",
-      "selectorType": "UpgradeUtilityItemsPicker"
+      "hide": true
     },
     {
       "name": "utilityNavigationLinks",
@@ -24,6 +25,38 @@
     },
     {
       "name": "utilityRssPosition",
+      "hide": true
+    },
+    {
+      "name": "utilitySearchVisible",
+      "hide": true
+    },
+    {
+      "name": "utilitySearchLabel",
+      "hide": true
+    },
+    {
+      "name": "utilityLanguagesVisible",
+      "hide": true
+    },
+    {
+      "name": "utilityLanguagesLabel",
+      "hide": true
+    },
+    {
+      "name": "utilityRssVisible",
+      "hide": true
+    },
+    {
+      "name": "utilityRssLabel",
+      "hide": true
+    },
+    {
+      "name": "utilityRssUrl",
+      "hide": true
+    },
+    {
+      "name": "utilityRssImage",
       "hide": true
     }
   ]

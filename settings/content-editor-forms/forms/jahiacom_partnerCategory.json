@@ -1,0 +1,21 @@
+{
+  "nodeType": "jahiacom:partnerCategory",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "<main>",
+          "fields": [
+            {
+              "name": "jcr:title",
+              "declaringNodeType": "mix:title",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.partnerCategory.jcr_title.label"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

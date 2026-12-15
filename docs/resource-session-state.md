@@ -14,7 +14,7 @@ Malformed page numbers resolve to page one. Numbers beyond the last result page 
 
 ListChildren and AdvancedListChildren keep their existing sessionStorage behavior, keyed by pathname and component identifier. Their valid selections survive reload and article return. Malformed or blocked storage still falls back to in-memory state. Legacy filter and listing parameters continue to be cleaned on those lists and detail pages without deleting unrelated tracking parameters or anchors.
 
-Global search, the partner directory, glossary suggestions and ResourceCarousel pagination are outside this change. The carousel's 3/2/1 responsive behavior is unchanged.
+Global search, the partner directory, glossary entry pages and ResourceCarousel pagination are outside this change. The carousel's 3/2/1 responsive behavior is unchanged.
 
 ## Validation
 
@@ -25,8 +25,6 @@ Global search, the partner directory, glossary suggestions and ResourceCarousel 
 
 Source: [Google pagination recommendations](https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading), checked 21 October 2026. Technical crawlability does not establish actual indexing or a traffic improvement.
 
-## Glossary metadata cache
+## Glossary cache
 
-Public guest LIVE glossary suggestions reuse plain resource metadata, bilingual term profiles and editorial text traversals. The service is owned by the active module bundle and unregisters its two JCR listeners when that bundle stops or updates. Its shared budget is 2,048 entries and 2,000,000 characters; entries expire after 30 seconds. Editorial traversals have a separate limit of 1,000 roots and 12,000,000 characters with the same expiry; they preserve the 160-node/six-level traversal rules. Jahia saves in DEFAULT or LIVE invalidate both caches. Internal Jackrabbit maintenance writes bypass these Jahia events and must be followed by module reload or explicit invalidation. No sessions, JCR nodes or user access decisions are stored.
-
-Resource queries, read access, language visibility and publication eligibility are checked on each request. Bilingual profiles are separated by site, language, node identity and currently readable translations. Current nodes still resolve public URLs; the existing ranking and card algorithms remain authoritative. Failed initialization, concurrent invalidation or exceeded cache limits use normal JCR reads. EDIT/DEFAULT and authenticated requests bypass the service. No preparation endpoint or background HTTP crawler is part of the module.
+The glossary cache serves in-text glossary links. See [In-text glossary cache](glossary/README.md#in-text-glossary-cache).

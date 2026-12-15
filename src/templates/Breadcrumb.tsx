@@ -1,8 +1,8 @@
 import {
   buildNodeUrl,
+  getNodesByJCRQuery,
   Island,
   server,
-  useJCRQuery,
   useServerContext,
 } from "@jahia/javascript-modules-library";
 import type { JCRNodeWrapper } from "org.jahia.services.content";
@@ -41,32 +41,18 @@ const findResourceLibrary = (
   return undefined;
 };
 
-export default function Breadcrumb({
-  pageType,
-  title,
-}: {
-  pageType?: string;
-  title: string;
-  glossaryHub?: boolean;
-}) {
+export default function Breadcrumb({ pageType, title }: { pageType?: string; title: string }) {
   const { mainNode, renderContext, currentResource } = useServerContext();
   const { t } = useTranslation();
   const home = renderContext.getSite().getHome();
-  const resourcesPath = home.getPath() + "/resources";
+  const homePath = home.getPath();
+  const resourcesPath = homePath + "/resources";
   const blogPath = resourcesPath + "/blog";
   const mainPath = mainNode.getPath();
   const isAuthor = mainNode.isNodeType("jahiacom:blogAuthor");
   const isBlog =
     pageType === "blog_post" || mainPath === blogPath || mainPath.startsWith(blogPath + "/");
   const resourceLibrary = findResourceLibrary(mainNode, home);
-  const blogPages = useJCRQuery({
-    query: `
-      SELECT * FROM [jnt:page]
-      WHERE ISDESCENDANTNODE(${JSON.stringify(home.getPath())})
-      AND NAME() = 'blog'
-    `,
-  });
-
   const cache = (node: JCRNodeWrapper) =>
     server.render.addCacheDependency({ path: node.getPath() }, renderContext);
   const settings = readBreadcrumbSettings(renderContext.getSite(), cache);
@@ -91,12 +77,27 @@ export default function Breadcrumb({
       return false;
     }
   };
+  const findBlogIndex = () => {
+    server.render.addCacheDependency(
+      { flushOnPathMatchingRegexp: "\\Q" + homePath + "\\E/(?:.*/)?blog(?:/.*)?" },
+      renderContext,
+    );
+    return getNodesByJCRQuery(
+      mainNode.getSession(),
+      `
+        SELECT * FROM [jnt:page]
+        WHERE ISDESCENDANTNODE('${homePath.replaceAll("'", "''")}')
+        AND NAME() = 'blog'
+      `,
+      -1,
+    ).find(available);
+  };
   let index: JCRNodeWrapper | undefined;
   if (mainNode.isNodeType("jahiacom:glossaryEntry")) index = resolveGlossaryIndex(mainNode, cache);
   else if (isAuthor) {
     const directory = authorDirectoryPage(mainNode, cache);
-    index = directory && available(directory) ? directory : (blogPages.find(available) ?? home);
-  } else if (pageType === "blog_post") index = blogPages.find(available);
+    index = directory && available(directory) ? directory : (findBlogIndex() ?? home);
+  } else if (pageType === "blog_post") index = findBlogIndex();
   const items = breadcrumbItems(mainNode, home, {
     settings,
     language,

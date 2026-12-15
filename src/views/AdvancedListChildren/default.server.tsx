@@ -9,6 +9,7 @@ import type { JCRNodeWrapper } from "org.jahia.services.content";
 import { useTranslation } from "react-i18next";
 import Filter from "./Filter.client.jsx";
 import classes from "./styles.module.css";
+import { sortResourcePages } from "../../utils/resourceListingOrder.js";
 import { contentCategories } from "../../utils/contentCategories.js";
 
 interface Props {
@@ -119,7 +120,7 @@ jahiaComponent(
       `,
     });
 
-    const childrenAndCategories = children.map((child) => {
+    const childrenAndCategories = sortResourcePages(children).map((child) => {
       server.render.addCacheDependency({ path: child.getPath() }, renderContext);
       return { child };
     });

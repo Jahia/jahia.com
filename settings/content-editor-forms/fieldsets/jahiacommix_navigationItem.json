@@ -1,9 +1,26 @@
 {
   "name": "jahiacommix:navigationItem",
   "priority": 2,
+  "hide": true,
   "fields": [
     {
       "name": "navIcon",
+      "hide": true
+    },
+    {
+      "name": "navLabel",
+      "hide": true
+    },
+    {
+      "name": "navDescription",
+      "hide": true
+    },
+    {
+      "name": "navIconImage",
+      "hide": true
+    },
+    {
+      "name": "navUtilityLabel",
       "hide": true
     }
   ]

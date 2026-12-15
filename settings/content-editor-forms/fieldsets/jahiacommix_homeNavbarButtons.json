@@ -1,12 +1,15 @@
 {
   "name": "jahiacommix:homeNavbarButtons",
   "priority": 2,
+  "hide": true,
   "fields": [
     {
-      "name": "secondaryCTALink"
+      "name": "secondaryCTALink",
+      "hide": true
     },
     {
-      "name": "secondaryCTALabel"
+      "name": "secondaryCTALabel",
+      "hide": true
     },
     {
       "name": "secondaryCTAStyle",
@@ -27,7 +30,8 @@
           "displayValue": "secondary",
           "displayValueKey": "jahiacom:navbarButtons.secondary"
         }
-      ]
+      ],
+      "hide": true
     },
     {
       "name": "secondaryCTAPlacement",
@@ -48,13 +52,16 @@
           "displayValue": "upper",
           "displayValueKey": "jahiacom:navbarButtons.upper"
         }
-      ]
+      ],
+      "hide": true
     },
     {
-      "name": "primaryCTALink"
+      "name": "primaryCTALink",
+      "hide": true
     },
     {
-      "name": "primaryCTALabel"
+      "name": "primaryCTALabel",
+      "hide": true
     },
     {
       "name": "primaryCTAStyle",
@@ -75,7 +82,8 @@
           "displayValue": "secondary",
           "displayValueKey": "jahiacom:navbarButtons.secondary"
         }
-      ]
+      ],
+      "hide": true
     },
     {
       "name": "primaryCTAPlacement",
@@ -96,7 +104,8 @@
           "displayValue": "upper",
           "displayValueKey": "jahiacom:navbarButtons.upper"
         }
-      ]
+      ],
+      "hide": true
     },
     {
       "name": "navbarCTAOrder",
@@ -117,7 +126,8 @@
           "displayValue": "demoContact",
           "displayValueKey": "jahiacom:navbarButtons.demoContact"
         }
-      ]
+      ],
+      "hide": true
     }
   ]
 }

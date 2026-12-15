@@ -1,0 +1,37 @@
+{
+  "nodeType": "jahiacom:navigationSettings",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "<main>",
+          "descriptionKey": "jahiacom:jahiacom.editor.jahiacom.navigationSettings.help"
+        }
+      ]
+    },
+    {
+      "name": "jahiacom-settings",
+      "labelKey": "jahiacom:jahiacom.editor.settings",
+      "requiredPermission": "viewContentTab",
+      "rank": 1.5,
+      "expanded": false,
+      "fieldSets": [
+        {
+          "name": "jahiacom-settings-technical",
+          "labelKey": "jahiacom:jahiacom.editor.group.technical",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "configuration",
+              "declaringNodeType": "jahiacom:navigationSettings",
+              "rank": 1,
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.navigationSettings.configuration.label"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

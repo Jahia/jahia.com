@@ -1,0 +1,137 @@
+{
+  "nodeType": "jahiacom:pressItem",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "jahiacom-form-text",
+          "labelKey": "jahiacom:jahiacom.form.group.text",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "jcr:title",
+              "rank": 1,
+              "declaringNodeType": "mix:title"
+            },
+            {
+              "name": "ce:systemName",
+              "rank": 2
+            },
+            {
+              "name": "description",
+              "rank": 3,
+              "declaringNodeType": "jahiacom:pressItem"
+            }
+          ]
+        },
+        {
+          "name": "jahiacom-form-press",
+          "labelKey": "jahiacom:jahiacom.form.group.press",
+          "rank": 2,
+          "fields": [
+            {
+              "name": "mediaName",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:pressItem",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.pressItem.mediaName.label"
+            },
+            {
+              "name": "authorName",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:pressItem"
+            },
+            {
+              "name": "contentType",
+              "rank": 3,
+              "declaringNodeType": "jahiacom:pressItem"
+            },
+            {
+              "name": "themeLabel",
+              "rank": 4,
+              "declaringNodeType": "jahiacom:pressItem"
+            },
+            {
+              "name": "date",
+              "rank": 5,
+              "declaringNodeType": "jahiacom:pressItem"
+            },
+            {
+              "name": "dateLabel",
+              "rank": 6,
+              "declaringNodeType": "jahiacom:pressItem",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.pressItem.dateLabel.label"
+            }
+          ]
+        },
+        {
+          "name": "jahiacom-form-links",
+          "labelKey": "jahiacom:jahiacom.form.group.links",
+          "rank": 3,
+          "fields": [
+            {
+              "name": "link",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:pressItem"
+            },
+            {
+              "name": "pressDocument",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:pressItem",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.pressItem.pressDocument.label"
+            }
+          ]
+        },
+        {
+          "name": "jahiacom-form-display",
+          "labelKey": "jahiacom:jahiacom.form.group.media",
+          "rank": 4,
+          "fields": [
+            {
+              "name": "image",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:pressItem"
+            },
+            {
+              "name": "mediaLogo",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:pressItem"
+            },
+            {
+              "name": "mediaLogoPosition",
+              "rank": 3,
+              "declaringNodeType": "jahiacom:pressItem"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "jahiacom-settings",
+      "labelKey": "jahiacom:jahiacom.editor.settings",
+      "requiredPermission": "viewContentTab",
+      "rank": 1.5,
+      "expanded": false,
+      "fieldSets": [
+        {
+          "name": "jahiacom-settings-appearance",
+          "labelKey": "jahiacom:jahiacom.form.group.appearance",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "cardTheme",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:pressItem"
+            },
+            {
+              "name": "background",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:pressItem"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

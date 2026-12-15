@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import CascadingSelects from "../../components/CascadingSelects.client.jsx";
 import BlogGrid from "./BlogGrid.client.jsx";
 import BlogFilterUrl from "./BlogFilterUrl.client.jsx";
+import { linkedTopicFilters } from "./linkedFilters.js";
 import classes from "./styles.module.css";
 import { contentCategories } from "../../utils/contentCategories.js";
 
@@ -73,7 +74,7 @@ jahiaComponent(
     nodeType: "jnt:contentFolderReference",
     name: "blog",
     properties: {
-      "cache.requestParameters": "blogPage,filter1,filter2",
+      "cache.requestParameters": "blogPage,filter1,filter2,topic,author",
       "cache.mainResource": "true",
     },
   },
@@ -99,10 +100,14 @@ jahiaComponent(
     const entries = eligibleBlogEntries(folder);
     if (renderContext.isEditMode())
       return (
-        <div>
-          {entries.map((entry) => (
-            <Render key={entry.getIdentifier()} node={entry} />
-          ))}
+        <div className={classes.editorListing} data-blog-editor-listing="">
+          <div className={classes.grid}>
+            {entries.map((entry) => (
+              <div key={entry.getIdentifier()} className={classes.cardSlot}>
+                <Render node={entry} />
+              </div>
+            ))}
+          </div>
         </div>
       );
     if (entries.length === 0) return null;
@@ -119,8 +124,48 @@ jahiaComponent(
         )
       : entries;
     const featuredEntry = configuredFeaturedEntry || automaticFeatured[0];
+    const topicId = renderContext.getRequest().getParameter("topic") || "";
+    let selectedTopic: JCRNodeWrapper | undefined;
+    if (/^[0-9a-f-]{36}$/i.test(topicId)) {
+      try {
+        const category = folder.getSession().getNodeByIdentifier(topicId);
+        if (
+          category.isNodeType("jnt:category") &&
+          category.hasPermission("jcr:read") &&
+          (category.getPath().startsWith("/sites/systemsite/categories/") ||
+            category.getPath().startsWith(renderContext.getSite().getPath() + "/"))
+        )
+          selectedTopic = category;
+      } catch {
+        /* Invalid or unavailable category: keep the normal list. */
+      }
+    }
+    if (selectedTopic)
+      server.render.addCacheDependency({ path: selectedTopic.getPath() }, renderContext);
+    const authorId = renderContext.getRequest().getParameter("author") || "";
+    let selectedAuthor: JCRNodeWrapper | undefined;
+    if (/^[0-9a-f-]{36}$/i.test(authorId)) {
+      try {
+        const node = folder.getSession().getNodeByIdentifier(authorId);
+        if (
+          node.isNodeType("jahiacom:blogAuthor") &&
+          node.hasPermission("jcr:read") &&
+          node.getPath().startsWith(renderContext.getSite().getPath() + "/contents/")
+        )
+          selectedAuthor = node;
+      } catch {
+        /* Invalid author: keep ordinary category filtering. */
+      }
+    }
+    if (selectedAuthor)
+      server.render.addCacheDependency({ path: selectedAuthor.getPath() }, renderContext);
     const regularEntries = entries.filter(
-      (entry) => entry.getIdentifier() !== featuredEntry.getIdentifier(),
+      (entry) =>
+        selectedTopic ||
+        selectedAuthor ||
+        renderContext.getRequest().getParameter("filter1") ||
+        renderContext.getRequest().getParameter("filter2") ||
+        entry.getIdentifier() !== featuredEntry.getIdentifier(),
     );
     const categoryPathsByEntry = new Map(
       regularEntries.map((entry) => [entry.getIdentifier(), categoryPaths(entry)]),
@@ -219,9 +264,16 @@ jahiaComponent(
         ? [{ name: "filter1", title: t("blogListing.categories"), options: categoryOptions }]
         : [];
     const request = renderContext.getRequest();
+    const linkedFilters = linkedTopicFilters(
+      advancedFilters,
+      selectedTopic
+        ? { id: selectedTopic.getIdentifier(), path: selectedTopic.getPath() }
+        : undefined,
+      advancedHierarchy,
+    );
     const selectedFilters: Record<string, string> = {};
     for (const filter of advancedFilters) {
-      const value = request.getParameter(filter.name) || "";
+      const value = request.getParameter(filter.name) ?? linkedFilters[filter.name] ?? "";
       const option = filter.options.find((option) => option.id === value);
       if (
         option &&
@@ -236,21 +288,31 @@ jahiaComponent(
         const assignedPaths = categoryPathsByEntry.get(entry.getIdentifier()) || [];
         return [
           entry.getIdentifier(),
-          advancedFilters.flatMap(({ name, options }) =>
-            options
-              .filter(({ path }) =>
-                assignedPaths.some((assigned) => pathIsInBranch(assigned, path)),
-              )
-              .map(({ id }) => name + "=" + id),
-          ),
+          [
+            ...nodeReferences(entry, "author").map((node) => "author=" + node.getIdentifier()),
+            ...advancedFilters.flatMap(({ name, options }) =>
+              options
+                .filter(({ path }) =>
+                  assignedPaths.some((assigned) => pathIsInBranch(assigned, path)),
+                )
+                .map(({ id }) => name + "=" + id),
+            ),
+          ],
         ];
       }),
     );
-    const filteredEntries = regularEntries.filter((entry) =>
-      Object.entries(selectedFilters).every(([name, value]) =>
-        filterValues.get(entry.getIdentifier())!.includes(name + "=" + value),
-      ),
+    const filteredEntries = regularEntries.filter(
+      (entry) =>
+        (!selectedAuthor ||
+          nodeReferences(entry, "author").some(
+            (node) => node.getIdentifier() === selectedAuthor!.getIdentifier(),
+          )) &&
+        Object.entries(selectedFilters).every(([name, value]) =>
+          filterValues.get(entry.getIdentifier())!.includes(name + "=" + value),
+        ),
     );
+    if (selectedAuthor) selectedFilters.author = selectedAuthor.getIdentifier();
+    const hasActiveFilters = Object.keys(selectedFilters).length > 0;
     const pageSize = sanitizePageSize(blogPageSize);
     const pagination = paginateBlog(
       filteredEntries,
@@ -271,8 +333,13 @@ jahiaComponent(
       server.render.addCacheDependency({ path: node.getPath() }, renderContext);
 
     const articlesId = "blog-articles";
-    const hideFilterParameters = advancedFilters.length > 0;
+    const hideFilterParameters = advancedFilters.length > 0 || Boolean(selectedAuthor);
     const resetUrl = blogPageUrl(baseUrl, 1) + (hideFilterParameters ? "?filter1=" : "");
+    const themeFilters = Object.fromEntries(
+      Object.entries(selectedFilters).filter(([name]) => name !== "author"),
+    );
+    const allAuthorsUrl =
+      blogPageUrl(baseUrl, 1, themeFilters) + (Object.keys(themeFilters).length ? "" : "?filter1=");
     return (
       <section
         className={classes.blogListing}
@@ -280,27 +347,51 @@ jahiaComponent(
         data-blog-page={pagination.page}
         data-blog-pages={pagination.count}
       >
-        <section
-          className={classes.featuredArticles}
-          aria-label={t("blogListing.featuredArticles")}
-        >
-          <h2 className={classes.featuredHeading}>{t("blogListing.featured")}</h2>
-          <Render node={featuredEntry} view="featuredLead" />
-        </section>
+        {!hasActiveFilters && (
+          <section
+            className={classes.featuredArticles}
+            aria-label={t("blogListing.featuredArticles")}
+          >
+            <h2 className={classes.featuredHeading}>{t("blogListing.featured")}</h2>
+            <Render node={featuredEntry} view="featuredLead" />
+          </section>
+        )}
         <h2 id={articlesId} tabIndex={-1} className={classes.articlesHeading}>
           {t("blogListing.allArticles")}
         </h2>
         {hideFilterParameters && <Island component={BlogFilterUrl} />}
+        {selectedAuthor && (
+          <p className={classes.activeTopic}>
+            <span>
+              {t("blogListing.articlesBy", {
+                author:
+                  selectedAuthor.getPropertyAsString("name") || selectedAuthor.getDisplayableName(),
+              })}
+            </span>
+            <a href={allAuthorsUrl + "#" + articlesId}>{t("blogListing.allAuthors")}</a>
+          </p>
+        )}
         {advancedFilters.length > 0 && (
           <Island component={CascadingSelects} props={{ navigateOnChange: true }}>
             <form className={classes.filterForm} method="get" action={baseUrl + "#" + articlesId}>
+              {selectedAuthor && (
+                <input type="hidden" name="author" value={selectedAuthor.getIdentifier()} />
+              )}
               <div hidden>
-                {regularEntries.map((entry) => (
-                  <span
-                    key={entry.getIdentifier()}
-                    data-filter-values={filterValues.get(entry.getIdentifier())!.join("|")}
-                  />
-                ))}
+                {regularEntries
+                  .filter(
+                    (entry) =>
+                      !selectedAuthor ||
+                      nodeReferences(entry, "author").some(
+                        (node) => node.getIdentifier() === selectedAuthor.getIdentifier(),
+                      ),
+                  )
+                  .map((entry) => (
+                    <span
+                      key={entry.getIdentifier()}
+                      data-filter-values={filterValues.get(entry.getIdentifier())!.join("|")}
+                    />
+                  ))}
               </div>
               {advancedFilters.map(({ name, title, options }, index) => (
                 <label

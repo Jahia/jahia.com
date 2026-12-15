@@ -7,15 +7,7 @@
       "hide": true
     },
     {
-      "name": "indexPage",
-      "hide": true
-    },
-    {
       "name": "autoLinks",
-      "hide": true
-    },
-    {
-      "name": "mergedInto",
       "hide": true
     },
     {
@@ -44,8 +36,7 @@
     },
     {
       "name": "faq",
-      "selectorType": "EditorialRichText",
-      "hide": true
+      "selectorType": "EditorialRichText"
     },
     {
       "name": "comparison",
@@ -86,6 +77,10 @@
     {
       "name": "preferEducational",
       "hide": true
+    },
+    {
+      "name": "faqItems",
+      "hide": false
     }
   ]
 }

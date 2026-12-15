@@ -1,0 +1,21 @@
+{
+  "nodeType": "jahiacom:containerReference",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "<main>",
+          "fields": [
+            {
+              "name": "container",
+              "declaringNodeType": "jahiacom:containerReference",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.containerReference.container.label"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

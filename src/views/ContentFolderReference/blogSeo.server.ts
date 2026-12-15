@@ -29,7 +29,12 @@ export function blogListingSeo() {
   if (renderContext.isEditMode() || !mainNode.isNodeType("jnt:page")) return;
   const request = renderContext.getRequest();
   const requested = blogPage(request.getParameter("blogPage"));
-  const filtered = Boolean(request.getParameter("filter1") || request.getParameter("filter2"));
+  const filtered = Boolean(
+    request.getParameter("filter1") ||
+    request.getParameter("filter2") ||
+    request.getParameter("topic") ||
+    request.getParameter("author"),
+  );
   if (requested === 1 && !filtered) return;
   const path = "'" + mainNode.getPath().replace(/'/g, "''") + "'";
   const listing = useJCRQuery({

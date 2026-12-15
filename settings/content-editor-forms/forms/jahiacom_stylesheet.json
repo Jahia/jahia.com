@@ -1,0 +1,21 @@
+{
+  "nodeType": "jahiacom:stylesheet",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "<main>",
+          "fields": [
+            {
+              "name": "css",
+              "declaringNodeType": "jahiacom:stylesheet",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.stylesheet.css.label"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

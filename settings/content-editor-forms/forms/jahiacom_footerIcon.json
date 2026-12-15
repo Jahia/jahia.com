@@ -1,0 +1,69 @@
+{
+  "nodeType": "jahiacom:footerIcon",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "jahiacom-form-identity",
+          "labelKey": "jahiacom:jahiacom.form.group.identity",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "jcr:title",
+              "rank": 1,
+              "declaringNodeType": "mix:title"
+            },
+            {
+              "name": "ce:systemName",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "jahiacom-form-links",
+          "labelKey": "jahiacom:jahiacom.form.group.links",
+          "rank": 2,
+          "fields": [
+            {
+              "name": "icon",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:footerIcon",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.footerIcon.icon.label",
+              "descriptionKey": "jahiacom:jahiacom.editor.jahiacom.footerIcon.icon.help"
+            },
+            {
+              "name": "href",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:footerIcon",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.footerIcon.href.label",
+              "descriptionKey": "jahiacom:jahiacom.editor.jahiacom.footerIcon.href.help"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "jahiacom-settings",
+      "labelKey": "jahiacom:jahiacom.editor.settings",
+      "requiredPermission": "viewContentTab",
+      "rank": 1.5,
+      "expanded": false,
+      "fieldSets": [
+        {
+          "name": "jahiacom-settings-appearance",
+          "labelKey": "jahiacom:jahiacom.editor.group.appearance",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "displayStyle",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:footerIcon"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

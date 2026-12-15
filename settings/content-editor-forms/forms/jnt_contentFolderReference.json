@@ -1,0 +1,22 @@
+{
+  "nodeType": "jnt:contentFolderReference",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "<main>",
+          "labelKey": "jahiacom:jahiacom.form.group.sources",
+          "fields": [
+            {
+              "name": "j:node",
+              "declaringNodeType": "jnt:contentFolderReference",
+              "labelKey": "jahiacom:jahiacom.editor.jnt.contentFolderReference.j_node.label"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

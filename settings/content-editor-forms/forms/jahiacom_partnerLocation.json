@@ -1,0 +1,22 @@
+{
+  "nodeType": "jahiacom:partnerLocation",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "<main>",
+          "fields": [
+            {
+              "name": "country",
+              "declaringNodeType": "jahiacom:partnerLocation",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.partnerLocation.country.label",
+              "descriptionKey": "jahiacom:jahiacom.editor.jahiacom.partnerLocation.country.help"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

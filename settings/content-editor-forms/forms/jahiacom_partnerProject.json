@@ -1,0 +1,63 @@
+{
+  "nodeType": "jahiacom:partnerProject",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "jahiacom-form-text",
+          "labelKey": "jahiacom:jahiacom.form.group.text",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "jcr:title",
+              "rank": 1,
+              "declaringNodeType": "mix:title",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.partnerProject.jcr_title.label"
+            },
+            {
+              "name": "ce:systemName",
+              "rank": 2
+            },
+            {
+              "name": "description",
+              "rank": 3,
+              "declaringNodeType": "jahiacom:partnerProject",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.partnerProject.description.label"
+            }
+          ]
+        },
+        {
+          "name": "jahiacom-form-project",
+          "labelKey": "jahiacom:jahiacom.form.group.project",
+          "rank": 2,
+          "fields": [
+            {
+              "name": "sector",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:partnerProject"
+            },
+            {
+              "name": "projectType",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:partnerProject"
+            }
+          ]
+        },
+        {
+          "name": "jahiacom-form-media",
+          "labelKey": "jahiacom:jahiacom.form.group.media",
+          "rank": 3,
+          "fields": [
+            {
+              "name": "image",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:partnerProject"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

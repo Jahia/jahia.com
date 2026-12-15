@@ -159,6 +159,10 @@
   background: color-mix(in srgb, var(--jahia-a11y-blue) 10%, transparent);
 }
 
+.editorListing {
+  container-type: inline-size;
+}
+
 .grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -257,4 +261,12 @@
   .filterActions {
     justify-content: flex-start;
   }
+}
+
+.activeTopic {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  margin-block: 1rem;
 }

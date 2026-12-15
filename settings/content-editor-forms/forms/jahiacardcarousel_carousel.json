@@ -4,68 +4,63 @@
   "sections": [
     {
       "name": "content",
+      "fieldSets": []
+    },
+    {
+      "name": "jahiacom-settings",
+      "labelKey": "jahiacom:jahiacom.editor.settings",
+      "requiredPermission": "viewContentTab",
+      "rank": 1.5,
+      "expanded": false,
       "fieldSets": [
         {
-          "name": "carousel-introduction",
-          "labelKey": "jahiacom:jahiacardcarousel_carousel.form.intro",
-          "descriptionKey": "jahiacom:jahiacardcarousel_carousel.form.introHelp",
+          "name": "jahiacom-settings-carouselLayout",
+          "labelKey": "jahiacom:jahiacom.editor.group.carouselLayout",
           "rank": 1,
           "fields": [
             {
-              "name": "jcr:title",
-              "declaringNodeType": "mix:title",
+              "name": "desktopCards",
+              "declaringNodeType": "jahiacardcarousel:carousel",
               "rank": 1
             },
             {
-              "name": "eyebrow",
+              "name": "tabletCards",
               "declaringNodeType": "jahiacardcarousel:carousel",
               "rank": 2
             },
             {
-              "name": "subtitle",
+              "name": "cardSpacing",
               "declaringNodeType": "jahiacardcarousel:carousel",
               "rank": 3
             }
           ]
         },
         {
-          "name": "carousel-settings",
-          "labelKey": "jahiacom:jahiacardcarousel_carousel.form.settings",
-          "descriptionKey": "jahiacom:jahiacardcarousel_carousel.form.help",
+          "name": "jahiacom-settings-carousel",
+          "labelKey": "jahiacom:jahiacom.editor.group.carousel",
           "rank": 2,
           "fields": [
             {
-              "name": "desktopCards",
-              "rank": 1,
-              "declaringNodeType": "jahiacardcarousel:carousel"
+              "name": "showArrows",
+              "declaringNodeType": "jahiacardcarousel:carousel",
+              "rank": 1
             },
             {
-              "name": "tabletCards",
-              "rank": 2,
-              "declaringNodeType": "jahiacardcarousel:carousel"
-            },
-            {
-              "name": "cardSpacing",
-              "rank": 3,
-              "declaringNodeType": "jahiacardcarousel:carousel"
+              "name": "showPagination",
+              "declaringNodeType": "jahiacardcarousel:carousel",
+              "rank": 2
             }
           ]
         },
         {
-          "name": "carousel-navigation",
-          "labelKey": "jahiacom:jahiacardcarousel_carousel.form.navigation",
-          "descriptionKey": "jahiacom:jahiacardcarousel_carousel.form.navigationHelp",
+          "name": "jahiacom-settings-appearance",
+          "labelKey": "jahiacom:jahiacom.editor.group.appearance",
           "rank": 3,
           "fields": [
             {
-              "name": "showArrows",
-              "rank": 4,
-              "declaringNodeType": "jahiacardcarousel:carousel"
-            },
-            {
-              "name": "showPagination",
-              "rank": 5,
-              "declaringNodeType": "jahiacardcarousel:carousel"
+              "name": "theme",
+              "declaringNodeType": "jahiacardcarousel:carousel",
+              "rank": 1
             }
           ]
         }

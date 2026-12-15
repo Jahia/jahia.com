@@ -1,0 +1,49 @@
+{
+  "nodeType": "jahiacom:advancedListChildren",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "jahiacom-form-filters",
+          "labelKey": "jahiacom:jahiacom.form.group.filters",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "filterMode",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:advancedListChildren"
+            },
+            {
+              "name": "filter1Title",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:advancedListChildren",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.advancedListChildren.filter1Title.label"
+            },
+            {
+              "name": "filter1Categories",
+              "rank": 3,
+              "declaringNodeType": "jahiacom:advancedListChildren",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.advancedListChildren.filter1Categories.label",
+              "descriptionKey": "jahiacom:jahiacom.editor.jahiacom.advancedListChildren.filter1Categories.help"
+            }
+          ]
+        },
+        {
+          "name": "jahiacom-form-messages",
+          "labelKey": "jahiacom:jahiacom.form.group.messages",
+          "rank": 2,
+          "fields": [
+            {
+              "name": "emptyState",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:advancedListChildren",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.advancedListChildren.emptyState.label"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

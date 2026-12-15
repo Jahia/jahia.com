@@ -1,0 +1,72 @@
+{
+  "nodeType": "jahiacom:testimony",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "jahiacom-form-quote",
+          "labelKey": "jahiacom:jahiacom.form.group.quote",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "author",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:testimony"
+            },
+            {
+              "name": "quote",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:testimony",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.testimony.quote.label"
+            }
+          ]
+        },
+        {
+          "name": "jahiacom-form-media",
+          "labelKey": "jahiacom:jahiacom.form.group.media",
+          "rank": 2,
+          "fields": [
+            {
+              "name": "image",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:testimony"
+            },
+            {
+              "name": "imageCredit",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:testimony"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "jahiacom-settings",
+      "labelKey": "jahiacom:jahiacom.editor.settings",
+      "requiredPermission": "viewContentTab",
+      "rank": 1.5,
+      "expanded": false,
+      "fieldSets": [
+        {
+          "name": "jahiacom-settings-appearance",
+          "labelKey": "jahiacom:jahiacom.form.group.appearance",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "theme",
+              "declaringNodeType": "jahiacommix:container",
+              "rank": 1
+            },
+            {
+              "name": "background",
+              "declaringNodeType": "jahiacommix:container",
+              "rank": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

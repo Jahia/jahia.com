@@ -1,0 +1,2 @@
+[jahiacom:glossaryQuestion] > jnt:content, jahiacommix:content, mix:title, jmix:visibleInContentTree
+ - answer (string, richtext) i18n mandatory

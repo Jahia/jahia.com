@@ -15,7 +15,9 @@ export const paginateBlog = <T>(items: T[], size: number, requested: number) => 
 export const blogPageUrl = (base: string, page: number, filters: Record<string, string> = {}) => {
   const parameters = [
     ...(page > 1 ? [["blogPage", String(page)]] : []),
-    ...Object.entries(filters).filter(([name, value]) => /^filter[12]$/.test(name) && value),
+    ...Object.entries(filters).filter(
+      ([name, value]) => /^(filter[12]|topic|author)$/.test(name) && value,
+    ),
   ];
   return (
     base.split(/[?#]/)[0] +

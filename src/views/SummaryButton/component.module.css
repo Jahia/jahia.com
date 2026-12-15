@@ -1,0 +1,8 @@
+.editor {
+  padding: 1rem;
+  font-size: 0.875rem;
+  color: var(--jahia-navy-blue);
+  background: var(--jahia-light-blue);
+  border: 1px dashed var(--jahia-a11y-blue);
+  border-radius: 0.5rem;
+}

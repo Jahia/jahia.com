@@ -1,0 +1,26 @@
+{
+  "nodeType": "jahiacardcarousel:card",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "<main>",
+          "fields": [
+            {
+              "name": "label",
+              "declaringNodeType": "jahiacardcarousel:card",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacardcarousel.card.label.label"
+            },
+            {
+              "name": "body",
+              "declaringNodeType": "jahiacardcarousel:card",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacardcarousel.card.body.label"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

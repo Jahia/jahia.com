@@ -125,17 +125,6 @@
   border-top: 1px solid var(--jahia-neutral-300);
 }
 
-.sectionHeading {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  align-items: baseline;
-}
-
-.sectionHeading h2 {
-  margin-bottom: 0.75rem;
-}
-
 .resourceItem {
   min-width: 0;
   scroll-snap-align: start;
@@ -185,34 +174,6 @@
   letter-spacing: normal;
 }
 
-.relatedList {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.cta {
-  padding: 2rem;
-  color: var(--jahia-neutral-100);
-  background: var(--jahia-navy-blue);
-  border-radius: 0;
-}
-
-.cta h2 {
-  color: var(--jahia-neutral-50);
-}
-
-.cta a {
-  min-height: 44px;
-}
-
-.cta > a {
-  margin-top: 0.5rem;
-}
-
 .editorialFooter {
   display: flex;
   flex-wrap: wrap;
@@ -235,30 +196,9 @@
   min-height: 44px;
 }
 
-.cta .relatedList {
-  margin-top: 1.5rem;
-}
-
-.cta .relatedList li {
-  max-width: 100%;
-}
-
-.cta .relatedList a {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
-.cta .relatedList a[data-variant="secondary"] {
-  border-color: currentcolor;
-}
-
 .entry :focus-visible {
   outline: 3px solid var(--jahia-a11y-blue);
   outline-offset: 4px;
-}
-
-.cta :focus-visible {
-  outline-color: var(--jahia-neutral-50);
 }
 
 .editorNote {
@@ -274,10 +214,6 @@
 
   .entry {
     padding-block: 1.5rem 2.5rem;
-  }
-
-  .cta {
-    padding: 1.5rem;
   }
 }
 
@@ -330,11 +266,6 @@
   .comparison td {
     padding-top: 0.25rem;
   }
-}
-
-/* Reserve the existing carousel footprint while resources load. */
-.deferredResources {
-  min-block-size: 43rem;
 }
 
 .entry .faq h3:has(> [data-accordion-toggle]) {

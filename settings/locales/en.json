@@ -27,16 +27,8 @@
       "americas": "Americas",
       "apac": "Asia Pacific"
     },
-    "solutionIntroduction": "A <strong>Solution Partner</strong> is a Jahia-trained and certified company — integrator, digital services firm or agency — that manages your project end to end and brings in consultants with deep platform expertise.",
-    "regionEyebrow": "International coverage",
-    "regionTitle": "Partners close to you",
-    "regionIntroduction": "Choose a region to display the matching partners in the directory.",
     "regionCount_one": "{{count}} partner",
     "regionCount_other": "{{count}} partners",
-    "showRegion": "View partners",
-    "catalogEyebrow": "Partner directory",
-    "catalogTitle": "Find the right partner for your project",
-    "catalogIntroduction": "Refine the directory by region, then open a card to view the full partner profile.",
     "count_one": "{{count}} partner shown",
     "count_other": "{{count}} partners shown",
     "empty": "No partner matches these filters.",
@@ -51,7 +43,6 @@
     "expertiseTitle": "Their areas of expertise",
     "partnerType": "Partner type",
     "partnerSince": "Partner since",
-    "locations": "Locations",
     "partnershipEyebrow": "The Jahia partnership",
     "partnershipTitle": "How they partner with Jahia",
     "level": "Level",
@@ -74,26 +65,19 @@
     "allCategories": "All categories",
     "featured": "Featured",
     "allArticles": "All articles",
-    "readArticle": "Read article",
     "updatedOn": "Updated on",
     "featuredArticles": "Featured article",
-    "cluster": "Cluster",
-    "allClusters": "All clusters",
-    "theme": "Topic",
-    "allThemes": "All topics",
     "applyFilters": "Apply",
     "resetFilters": "Reset",
     "noResults": "No article matches these filters.",
     "pagination": "Blog pagination",
     "selectPage": "Select a page",
     "previousPage": "Previous",
-    "nextPage": "Next",
-    "pageCount": "Page {{page}} of {{count}}"
+    "nextPage": "Next"
   },
   "breadcrumb": {
     "label": "Breadcrumb",
-    "home": "Home",
-    "blog": "Blog"
+    "home": "Home"
   },
   "resourceCarousel": {
     "eyebrow": "Discover",
@@ -103,7 +87,6 @@
     "pagination": "Pagination",
     "pageStatus": "Page {{page}} of {{total}}",
     "goToPage": "Go to page {{page}}",
-    "blog": "Blog",
     "types": {
       "blog": "Blog",
       "webinar": "Webinar",
@@ -117,15 +100,11 @@
     "emptyInEdit": "The resource carousel does not have enough matching published content."
   },
   "advancedListChildren": {
-    "all": "All",
-    "allNamed": "{{title}}",
     "selectOption": "Select an option",
-    "apply": "Apply",
     "reset": "Reset"
   },
   "glossary": {
     "entries": "Entries",
-    "letters": "Letters covered",
     "updated": "Last updated",
     "directory": "Glossary entries",
     "search": "Search the glossary",
@@ -140,7 +119,6 @@
     "noResults": "No entries found",
     "tryAgain": "Try another term or abbreviation.",
     "clear": "Clear search",
-    "backToIndex": "Back to index",
     "backToTop": "Back to the top of the glossary",
     "readTerm": "Learn more",
     "terms_one": "{{count}} term",
@@ -152,29 +130,10 @@
     "comparisonMissing": "Add the distinction before publishing this entry.",
     "example": "In practice",
     "faq": "Frequently asked questions",
-    "overview": "Glossary at a glance",
-    "author": "Author",
     "editorialDate": "Editorial date",
     "backToGlossary": "Back to glossary",
     "resourcesTitle": "Resources that cover this term",
-    "explore": "Explore related concepts",
-    "readResource": "Explore this resource",
-    "kinds": {
-      "article": "Article",
-      "solution": "Solution",
-      "customerStory": "Customer story",
-      "whitepaper": "Whitepaper",
-      "webinar": "Webinar",
-      "resource": "Resource",
-      "infographic": "Infographic",
-      "product": "Product",
-      "video": "Video"
-    },
-    "suggestionsLoading": "Loading resources and related terms…",
-    "suggestionsError": "Suggestions could not be loaded.",
-    "suggestionsRetry": "Try again",
-    "resourcesEmpty": "No resources match this term.",
-    "suggestionsNoScript": "JavaScript is required to display suggestions."
+    "readResource": "Explore this resource"
   },
   "pressRoom": {
     "year": "Year",
@@ -220,6 +179,10 @@
     "irregular-1-2": "Alternate one full-width item and a row of two items. Examples: 1, 3, 4, 6 or 7 items.",
     "irregular-3-2": "On wide screens: two items, then three per row. To also complete tablet rows, use 7, 10, 12 or 15 items.",
     "irregular-67-33": "Two items per row, alternating the wider item on the left and right. Use an even number of items."
+  },
+  "summary": {
+    "editorTitle": "Page summary",
+    "editorHelp": "Page summaries are paused. The settings for this component are retained."
   },
   "cardCarousel": {
     "defaultTitle": "Card carousel",

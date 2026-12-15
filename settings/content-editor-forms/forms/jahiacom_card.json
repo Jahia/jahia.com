@@ -1,0 +1,92 @@
+{
+  "nodeType": "jahiacom:card",
+  "priority": 3,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "jahiacom-form-text",
+          "labelKey": "jahiacom:jahiacom.form.group.text",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "jcr:title",
+              "rank": 1,
+              "declaringNodeType": "mix:title"
+            },
+            {
+              "name": "ce:systemName",
+              "rank": 2
+            },
+            {
+              "name": "body",
+              "rank": 3,
+              "declaringNodeType": "jahiacom:card"
+            },
+            {
+              "name": "cardPurpose",
+              "rank": 4,
+              "declaringNodeType": "jahiacom:card",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.card.cardPurpose.label"
+            }
+          ]
+        },
+        {
+          "name": "jahiacom-form-media",
+          "labelKey": "jahiacom:jahiacom.form.group.media",
+          "rank": 2,
+          "fields": [
+            {
+              "name": "image",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:card"
+            },
+            {
+              "name": "icon",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:card"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "jahiacom-settings",
+      "labelKey": "jahiacom:jahiacom.editor.settings",
+      "requiredPermission": "viewContentTab",
+      "rank": 1.5,
+      "expanded": false,
+      "fieldSets": [
+        {
+          "name": "jahiacom-settings-appearance",
+          "labelKey": "jahiacom:jahiacom.form.group.appearance",
+          "rank": 1,
+          "fields": [
+            {
+              "name": "cardTheme",
+              "rank": 1,
+              "declaringNodeType": "jahiacom:card"
+            },
+            {
+              "name": "background",
+              "rank": 2,
+              "declaringNodeType": "jahiacom:card"
+            },
+            {
+              "name": "glassSurface",
+              "declaringNodeType": "jahiacommix:glassSurface",
+              "rank": 3
+            },
+            {
+              "name": "hideCtaIcon",
+              "rank": 4,
+              "declaringNodeType": "jahiacom:card",
+              "labelKey": "jahiacom:jahiacom.editor.jahiacom.card.hideCtaIcon.label"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

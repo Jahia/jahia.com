@@ -45,10 +45,16 @@ Local integration of the editorial pack reviewed on 1 October 2026. Installing t
 - `indexLabel` (translated, optional): label displayed and alphabetically sorted in the hub. Falls back to the entry title.
 - `editorialDate` (translated, optional): manually selected editorial revision date. Publishing or changing technical settings does not replace it.
 - `autoTermLinks` (shared, default true): enables links on exact mentions of glossary titles, index labels and aliases. English technical titles can also match in French text; the destination stays in French.
-- `mergedInto` (shared weak reference, hidden): migration marker for a retired entry. It removes the entry from the hub and redirects its former page to the surviving entry.
+- `resources` (shared, optional): select published resources under **Links and resources** (**Liens et ressources** in French) and arrange them in the order their cards should appear.
+- `mergedInto` (shared weak reference, shown when set): migration marker for a retired entry. It removes the entry from the hub and redirects its former page to the surviving entry.
 
-The first paragraph of `body` appears below the H1. `definitionTitle` introduces the remaining paragraphs. Empty practical examples remain hidden. The editorial date and return-to-glossary link follow the article. Resource
-recommendations and related-term lists are no longer calculated or displayed.
+The first paragraph of `body` appears below the H1. `definitionTitle` introduces
+the remaining paragraphs. Empty practical examples remain hidden. The editorial
+date and return-to-glossary link follow the article. The resource carousel uses
+the saved manual selection.
+
+See [compatibility with existing entries](README.md#compatibility-with-existing-entries)
+for the old fields and suggestions URL.
 
 ## Automatic mentions
 
@@ -96,6 +102,10 @@ The migration also registers the pack's URLs using native vanity mappings. On a 
 
 Local verification includes all 132 rendered translations and UUID/content comparison against the pack. Preproduction content migration, publication holds, structured data and public URL routing remain separate deployment work; none is automatically applied by this module.
 
+Web portal's detailed Eurostat list was restored in FR/EN on Docker, retaining the
+Belgium 2025 scope and independent-usage interpretation. This editorial change is not
+part of module installation.
+
 ## Checks
 
 ```sh
@@ -104,15 +114,3 @@ yarn lint
 yarn build
 git diff --check
 ```
-
-## Deferred automatic suggestions
-
-Resource recommendations and related terms share a single automatic selection in a
-separate request, triggered near the bottom of the article. The initial render keeps
-only editorial content and in-text links. Existing ranking settings remain stored and
-compatible; no migration or content transfer is needed. The independent autoTermLinks
-option controls only links inside editorial text. Suggestions require JavaScript.
-
-Web portal's detailed Eurostat list was restored in FR/EN on Docker, retaining the
-Belgium 2025 scope and independent-usage interpretation. This editorial change is not
-part of module installation.

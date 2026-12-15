@@ -19,6 +19,7 @@ export async function graphql(query, variables = {}) {
   if (result.errors?.length) throw Error(result.errors.map((error) => error.message).join(" · "));
   return result.data;
 }
+
 const names = [
   "jcr:title",
   "navLabel",

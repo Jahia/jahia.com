@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { fileURLToPath } from "node:url";
+import { runInNewContext } from "node:vm";
 const hooks = registerHooks({
   resolve(name, ctx, next) {
     if (name === "@jahia/javascript-modules-library")
@@ -182,6 +183,152 @@ test("inline FAQ data keeps ordered complete pairs, filters active content, and 
   assert.doesNotMatch(parseFaqData(raw)[1].html, /onclick|evil/);
   for (const value of ["bad", "null", "{}", '[{"question":4,"answer":{}}]'])
     assert.deepEqual(parseFaqData(value), []);
-  const entry = { hasProperty: (k) => k === "faqData", getPropertyAsString: () => raw };
-  assert.equal(selectedFaqItems(entry).length, 2);
+  const entry = {
+    hasProperty: (name) => name === "faqData" || name === "faqItems",
+    getPropertyAsString: () => raw,
+    getProperty: () => assert.fail("Inline FAQ should take precedence over legacy references"),
+  };
+  assert.equal(selectedFaqItems(entry, { getLanguage: () => "fr" }, () => {}).length, 2);
+});
+
+test("FAQ references fall back in the requested language and preserve order and cache dependencies", () => {
+  for (const language of ["fr", "en"]) {
+    const locale = { getLanguage: () => language };
+    const makeQuestion = (id, { readable = true, translated = true, invalid = false } = {}) => {
+      const translation = {
+        getIdentifier: () => id + "-" + language,
+        hasPermission: () => readable,
+      };
+      return {
+        getIdentifier: () => id,
+        isNodeType: (type) => type === "jahiacom:glossaryQuestion",
+        hasPermission: () => true,
+        hasI18N: (resourceLocale) => translated && resourceLocale === locale,
+        hasNode: (name) => name === "j:translation_" + language,
+        getNode: () => translation,
+        hasProperty: (name) => name === "j:invalidLanguages" && invalid,
+        getProperty: () => ({ getValues: () => [{ getString: () => language }] }),
+        getPropertyAsString: (name) =>
+          name === "jcr:title" ? " " + id + " " + language + "? " : '<p onclick="unsafe()">OK</p>',
+      };
+    };
+    const first = makeQuestion("first");
+    const second = makeQuestion("second");
+    const references = [
+      second,
+      makeQuestion("private-translation", { readable: false }),
+      first,
+      makeQuestion("other-language", { translated: false }),
+      makeQuestion("invalid-translation", { invalid: true }),
+      second,
+    ].map((question) => ({ getNode: () => question }));
+    references.unshift({
+      getNode() {
+        throw Error("Deleted question");
+      },
+    });
+    const entry = {
+      hasProperty: (name) => name === "faqItems" || name === "faqData",
+      getPropertyAsString: () => "invalid inline data",
+      getProperty: () => ({ getValues: () => references }),
+    };
+    const dependencies = new Set();
+    const items = selectedFaqItems(entry, locale, (target) =>
+      dependencies.add(target.getIdentifier()),
+    );
+    assert.deepEqual(
+      items.map(({ key, question, html }) => [key, question, html]),
+      [
+        ["second", "second " + language + "?", "<p>OK</p>"],
+        ["first", "first " + language + "?", "<p>OK</p>"],
+      ],
+    );
+    assert.ok(dependencies.has("second-" + language));
+    assert.ok(dependencies.has("first-" + language));
+    assert.ok(dependencies.has("private-translation-" + language));
+  }
+});
+
+test("existing glossary FAQ sources and references stay editable without offering an empty duplicate", () => {
+  const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const manifest = JSON.parse(read("../javascript/apps/jahia.json"));
+  const selectors = new Map([["Choicelist", { cmp: () => null }]]);
+  runInNewContext(read("../" + manifest.jahia.apps.jahia), {
+    window: {
+      jahia: {
+        i18n: { addResourceBundle() {} },
+        uiExtender: {
+          registry: {
+            add: (kind, name, definition) => {
+              if (kind === "selectorType") selectors.set(name, definition);
+            },
+            get: (_kind, name) => selectors.get(name),
+          },
+        },
+        jcontent: {
+          ContentEditorContext: { Consumer: "editor" },
+          ContentEditorSectionContext: { Consumer: "sections" },
+        },
+      },
+    },
+  });
+
+  const form = JSON.parse(
+    read("../settings/content-editor-forms/forms/jahiacom_glossaryEntry.json"),
+  );
+  const faq = form.sections[0].fieldSets.find((set) => set.name === "glossary-faq");
+  const display = faq.fields.find((field) => field.name === "faqView");
+  const control = selectors.get(display.selectorType).resolver({}, display);
+  const nodeType = form.nodeType;
+  const makeField = (propertyName, visible = true) => ({
+    propertyName,
+    nodeType: faq.name,
+    declaringNodeType: nodeType,
+    visible,
+  });
+  const fieldSet = {
+    fields: ["faq", "faqItems", "faqData", "indexPage", "mergedInto", "resources"].map((name) =>
+      makeField(name),
+    ),
+  };
+  fieldSet.fields.push({ ...makeField("faq"), declaringNodeType: "other:type" });
+  const sections = {
+    getSections: () => [{ fieldSets: [fieldSet] }],
+    onSectionsUpdate() {},
+  };
+  const component = control.cmp({});
+  function render(properties) {
+    const element = component.props.children({ nodeData: { properties } }).props.children(sections);
+    const observer = new element.type(element.props);
+    observer.componentDidMount();
+    return fieldSet.fields
+      .filter((field) => field.visible && field.declaringNodeType === nodeType)
+      .map((field) => field.propertyName);
+  }
+
+  assert.deepEqual(render([]), ["faq", "faqItems", "faqData", "resources"]);
+  assert.deepEqual(
+    render([
+      { name: "faqItems", values: ["question-id"] },
+      { name: "faqData", value: "[ ]" },
+      { name: "indexPage", value: "page-id" },
+      { name: "mergedInto", value: "entry-id" },
+    ]),
+    ["faq", "faqItems", "indexPage", "mergedInto", "resources"],
+  );
+  assert.deepEqual(render([{ name: "faq", value: "<p>Legacy answer</p>" }]), [
+    "faq",
+    "faqItems",
+    "resources",
+  ]);
+  assert.deepEqual(render([{ name: "faqData", value: '[{"question":"Q","answer":"A"}]' }]), [
+    "faq",
+    "faqItems",
+    "faqData",
+    "resources",
+  ]);
+  assert.equal(fieldSet.fields.at(-1).visible, true);
+
+  fieldSet.fields = [makeField("faqItems", false), makeField("resources")];
+  assert.deepEqual(render([{ name: "faqItems", values: ["question-id"] }]), ["resources"]);
 });

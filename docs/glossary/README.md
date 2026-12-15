@@ -27,6 +27,12 @@ headings sit beside the rich text they describe. Search settings belong to the
 index form. Help and labels are available in French and English; the Content
 Editor interface language controls the form labels.
 
+The editor shows saved FAQ fields for the selected translation. An entry with
+a rich-text FAQ or referenced questions keeps those controls so contributors
+can update the existing FAQ. The structured FAQ editor opens for an empty FAQ
+or when structured questions already exist. An existing index reference and a
+saved redirect target also remain editable on the entry.
+
 Use three native Cards with `glossaryMetric` set to `entries`, `letters` and
 `updated`, pointing at the same `glossaryFolder`. Their titles remain editable
 labels. Counts and the latest modification date are calculated from readable,
@@ -68,71 +74,69 @@ An earlier Security Check 0.1.43 report flagged editorial `dangerouslySetInnerHT
 and dependency alerts against the older 1.5.2 baseline. It is historical evidence,
 not a current scan result. Every editorial rich-text field in the current `Entry.tsx`
 passes through `sanitizeHtml` at the final render boundary. Regression tests cover
-scripts, handlers, unsafe URLs and rich-text preservation. The deferred payload is
-escaped data; the client rejects cross-origin and executable suggestion links.
-Shared memoization uses guest LIVE reads with current permission checks and bounded
+scripts, handlers, unsafe URLs and rich-text preservation. The in-text glossary
+catalog is cached for guest LIVE reads with current permission checks and bounded
 storage. The audit CLI requires HTTPS outside localhost before sending credentials.
 Repeat the dependency/security checks against the release being deployed; no blanket
 security certification or exception to an external review is implied.
 
-## Entry performance and links
+## Entry resources and links
 
-Entry pages render editorial content and in-text links without calculating suggestions.
-A single client Island loads Resources on this term and Explore related concepts as
-it approaches the viewport. Both blocks share one request to the native, language-
-and workspace-aware .suggestions.html template and one automatic selection.
-The existing ranking, published/readable content checks and bilingual term profiles
-are preserved. No selected result is written to JCR.
+In Content Editor, open **Links and resources** (**Liens et ressources** in French).
+Select published resources in the order their cards should appear. The server
+renders the saved selection and skips missing, unreadable or untranslated
+references in the current workspace and language. An entry with no eligible
+selection has no resource carousel. The separate `autoTermLinks` option controls
+automatic glossary links inside editorial text.
 
-The separate template has per-user Jahia fragment caching, invalidates when content
-changes anywhere in the current site, and expires after five minutes at most.
-Its compact escaped payload contains only IDs, titles, native URLs and resource kinds.
-The client validates same-origin links, uses a 25-second timeout, cancels on unmount,
-and offers a translated retry control with focus restored after a successful retry.
-Without JavaScript, the editorial content and in-text links remain readable, but the
-two suggestion blocks are unavailable. This changes the discoverability of those
-secondary links in initial HTML; no search-indexing benefit is claimed.
+### Compatibility with existing entries
 
-Legacy selection properties remain defined in CND for compatible module upgrades.
-Stored ranking settings continue to apply; manual selections and obsolete CTA settings
-remain hidden. Existing autoLinks=false disables the deferred blocks, autoTermLinks
-independently controls links inside editorial text. Installation neither migrates
-nor deletes editorial content.
+The former selection fields, including `autoLinks` and `relatedTerms`, remain in
+the JCR model and are hidden in Content Editor. Their stored values are preserved
+and do not affect rendering. Entries with a previously saved manual selection
+keep that selection and its order. This change requires no content migration.
 
-Run `yarn test:glossary` for in-text links, full-page rendering and metadata tests.
-With process-scoped `JAHIA_AUTHORIZATION` or `JAHIA_USER`, the read-only audit is:
+The legacy `*.suggestions.html` URL returns `{"resources":[],"terms":[]}` with
+`noindex` for requests from older HTML still in cache.
+
+### Local verification
+
+Run `yarn test:glossary` for in-text links, manual resource rendering, legacy URL
+compatibility and metadata tests. In local Jahia, open FR and EN entries with
+and without saved resources. Compare the cards with the order in Content Editor
+and verify that the old suggestions URL returns the empty compatibility payload.
+
+To audit multiple entries, set `JAHIA_AUTHORIZATION` or `JAHIA_USER` (in
+`username:password` format) for the current process and run the read-only command.
 
 ```sh
 yarn check:glossary --base-url http://localhost:8081 --site mySite --workspace live
 ```
 
-It checks FR/EN renders, the deferred placeholder and the absence of synchronously selected recommendation links. Reports
-are written outside the repository by default. Its HTTP timing includes the whole
-response, not an isolated calculation. A clone before/after comparison is needed to
-quantify gains; cached HTML and authenticated previews must be measured separately.
+The audit flags manual resource blocks without a saved selection, old related-term
+lists and references to the retired suggestions URL. It writes its report outside
+the repository by default. Its HTTP timing covers the whole response. Measure
+cached HTML and authenticated previews separately when comparing timings.
 
-The module-owned guest LIVE cache retains metadata and the shared term vocabulary
-for at most five minutes. JCR events invalidate records whose dependency paths are
-affected, including both locations of a moved node. ACL, identity and unknown global
-changes conservatively clear the cache. Concurrent invalidation prevents stale
-writes; cached vocabulary rechecks guest read access before reuse. No sessions or
-JCR nodes are retained. DEFAULT and authenticated rendering keep direct JCR reads.
-Disabling automatic in-text links skips vocabulary construction for plain text;
-authored links still resolve through the vocabulary to preserve native preview URLs.
+The audit reads shared JCR properties and checks each available FR or EN translation.
+For entries included in the audit, the report lists missing and invalid translations
+under `skippedTranslations`. It compares FR/EN results for entries available in both
+languages.
 
-Resource editorial text is read in batches of at most 128 candidates through one
-guest session per batch. Prepared plain text is shared between entries in the
-existing five-minute, bounded cache; access checks still run before every reuse.
-The original fields, traversal limits and candidate pool are unchanged. Cache
-generation and source-record tokens reject stale prepared writes. A failed batch
-falls back to the original per-resource reader, without dropping candidates or
-changing ranking. No prepared text is added to JCR content or the browser payload.
-The guest text reader obtains stored values through already accessible properties,
-without resolving HTML link/image attributes discarded by plain-text conversion.
-Definitions and authenticated/preview rendering retain their normal URL resolution.
-Suggestion rendering keeps the same scores and ordering without preparing audit
-excerpts or rereading selected terms' bodies. Only the displayed resources have
-their URLs resolved; the complete candidate pool still participates in ranking.
+### In-text glossary cache
+
+The module caches the term catalog for anonymous LIVE requests by site, folder
+and language. Entries expire after five minutes, with limits of 2,048 records
+and 2,000,000 characters. JCR events in DEFAULT and LIVE invalidate affected
+catalogs, including both locations of a moved node. ACL, identity and unknown
+global changes clear the cache. Jahia rechecks guest read access before reuse.
+The module removes its listeners when it stops or updates. DEFAULT and
+authenticated rendering read JCR directly. The cache stores serializable catalog
+data and dependency paths.
+
+Disabling automatic in-text links skips building the catalog when the text has
+no authored links to resolve. Authored glossary links still use Jahia URLs in
+preview.
 
 ## Compact layout and preproduction transfer
 
@@ -142,13 +146,11 @@ Missing or false hides empty letters; true shows the complete alphabet with
 non-clickable empty letters. Search results update availability in both modes.
 Return-to-index links sit beside each letter heading with a 44px target.
 
-Entry pages retain in-text links and the return-to-index link. Resource cards and
-related-term CTAs appear together through the deferred template.
-
 Install the official package before transferring the glossary page. The package
 does not replace JCR content or apply Docker-only editorial edits. Back up the
 preproduction page, inspect the export dependencies, exclude the glossary entry
 folder, and reconnect entriesFolder and the folder's glossaryIndexPage to the
 existing preproduction nodes. Do not overwrite entries currently being edited.
-A page import/publication is separate from module installation. Verify FR/EN,
-form options, existing autoLinks settings, term links and breadcrumbs afterward.
+A page import/publication is separate from module installation. Verify FR/EN
+forms, saved resource selections and card order, in-text links and breadcrumbs
+afterward.
