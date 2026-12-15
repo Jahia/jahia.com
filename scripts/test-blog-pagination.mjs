@@ -43,6 +43,42 @@ test("server pages are disjoint, complete and clamp missing pages without invent
   assert.deepEqual(paginateBlog(items, 12, 999), { page: 3, count: 3, items: [24] });
   assert.deepEqual(paginateBlog([], 12, 2), { page: 1, count: 1, items: [] });
 });
+test("editorial updates reorder the list before pagination without redating posts", () => {
+  const source = fs.readFileSync(
+    new URL("../src/views/ContentFolderReference/blogEntries.server.ts", import.meta.url),
+    "utf8",
+  );
+  const module = { exports: {} };
+  vm.runInNewContext(
+    ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText,
+    { module, exports: module.exports, require: () => ({}) },
+  );
+  function entry(name, date, modified, useLastModifiedDate) {
+    const values = { date, "jcr:lastModified": modified, useLastModifiedDate };
+    return {
+      name,
+      hasProperty: (key) => values[key] !== undefined,
+      getProperty: (key) => ({
+        getValue: () => ({ getDate: () => ({ getTimeInMillis: () => Date.parse(values[key]) }) }),
+        getBoolean: () => values[key],
+      }),
+      getPropertyAsString: (key) => values[key] ?? "",
+    };
+  }
+  const newArticle = entry("new article", "2026-09-28");
+  const updated = entry("editorial update", "2025-07-18", "2026-12-08", true);
+  const metadataChange = entry("unmarked change", "2025-07-15", "2026-12-09", false);
+  const missingUpdate = entry("missing update date", "2026-09-01", undefined, true);
+  const oldUpdate = entry("older edit", "2026-09-01", "2026-08-31", true);
+  const original = [newArticle, missingUpdate, oldUpdate, updated, metadataChange];
+  const sorted = module.exports.sortBlogEntriesByEditorialDate(original);
+
+  assert.deepEqual([...paginateBlog(sorted, 2, 1).items], [updated, newArticle]);
+  assert.deepEqual([...paginateBlog(sorted, 2, 2).items], [missingUpdate, oldUpdate]);
+  assert.equal(sorted[4], metadataChange);
+  assert.equal(original[0], newArticle);
+  assert.equal(updated.getPropertyAsString("date"), "2025-07-18");
+});
 const source = fs.readFileSync(
   new URL("../src/views/ContentFolderReference/BlogGrid.client.tsx", import.meta.url),
   "utf8",

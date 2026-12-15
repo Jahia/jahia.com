@@ -1,5 +1,7 @@
 # Press room, glossary and publication integrity delivery
 
+This page records the 2.1.0 delivery. See the [glossary guide](glossary/README.md#entry-resources-and-links) for current behavior and compatibility checks.
+
 ## Release and installation
 
 This change delivers one self-contained `package.tgz`, requiring Jahia 8.2.3.2 or newer.
@@ -24,10 +26,10 @@ release archive for preproduction. Neither PR should be merged without approval.
 - Cards and press-resource cards gain an optional Glass surface, disabled by default.
 - Press-news filters can be hidden individually, with configurable type options. Hiding
   every filter removes the form and its frame; pagination continues to work.
-- Glossary entry forms are simplified without removing stored content properties. Resource
-  and related-term suggestions load after the article through a per-user alternate template.
-  The browser accepts only same-origin links; shared memoization is guest LIVE only, checks
-  read permissions again, has bounded storage and invalidates on content/ACL changes.
+- This release simplified glossary entry forms while preserving stored fields.
+  It used a per-user alternate template for resource and related-term suggestions,
+  with same-origin links and a bounded guest LIVE cache that rechecked read permissions
+  and invalidated on content or ACL changes.
 
 No existing property constraint is narrowed or removed. The legacy `secondaryCTAUrl`
 property remains unchanged for compatibility; the CND lint warning on that existing field
@@ -58,9 +60,9 @@ validated. No automatic content conversion is included in this module.
 4. Check the press Hero actions, experts ordering/controls, filter choices/reset/pagination
    and download/copy actions in FR/EN on desktop and mobile.
 5. Confirm existing non-press Heroes/cards and resource carousels retain their behavior.
-6. Check glossary article rendering, authored/automatic term links, deferred suggestions,
-   retry/empty states, FR/EN and mobile. Verify anonymous requests cannot receive restricted
-   content and that unpublishing a suggested resource removes it from later suggestions.
+6. For 2.1.0, check glossary articles, authored and automatic in-text links, and
+   suggestion retry and empty states in FR/EN and on mobile. The suggestion checks for
+   this release cover anonymous access and removal of unpublished resources.
 
 The localhost address change is instance data only and is not shipped. Navigation changes
 and the production-404 investigation are excluded from this PR.

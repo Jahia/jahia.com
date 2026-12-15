@@ -169,14 +169,6 @@
   font-size: 0.75rem;
 }
 
-.releaseCategories {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  font-size: 0.8125rem;
-  color: var(--jahia-primary-color);
-}
-
 .grid[data-layout="list"] {
   grid-template-columns: minmax(0, 1fr);
   gap: 0;
@@ -214,8 +206,7 @@
   grid-column: 1 / -1;
 }
 
-.grid:where([data-layout="list"]) :where(h3, p),
-.grid[data-layout="list"] .releaseCategories {
+.grid:where([data-layout="list"]) :where(h3, p) {
   grid-column: 1;
 }
 

@@ -21,7 +21,12 @@ import {
   blogPageUrl,
   paginateBlog,
 } from "./blogPagination.js";
-import { eligibleBlogEntries, timestamp } from "./blogEntries.server.js";
+import {
+  eligibleBlogEntries,
+  markedUpdateTimestamp,
+  sortBlogEntriesByEditorialDate,
+  timestamp,
+} from "./blogEntries.server.js";
 
 interface Props {
   "j:node"?: JCRNodeWrapper;
@@ -64,9 +69,7 @@ const nodeReferences = (node: JCRNodeWrapper, name: string) =>
   node.hasProperty(name) ? referencedNodes(node, name) : [];
 
 const effectiveFeaturedTimestamp = (entry: JCRNodeWrapper) =>
-  entry.hasProperty("useLastModifiedDate") && entry.getProperty("useLastModifiedDate").getBoolean()
-    ? timestamp(entry, "jcr:lastModified") || timestamp(entry, "date")
-    : timestamp(entry, "date");
+  markedUpdateTimestamp(entry) || timestamp(entry, "date");
 
 jahiaComponent(
   {
@@ -315,7 +318,7 @@ jahiaComponent(
     const hasActiveFilters = Object.keys(selectedFilters).length > 0;
     const pageSize = sanitizePageSize(blogPageSize);
     const pagination = paginateBlog(
-      filteredEntries,
+      sortBlogEntriesByEditorialDate(filteredEntries),
       pageSize,
       blogPage(request.getParameter("blogPage")),
     );
